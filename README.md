@@ -33,7 +33,8 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 - **Bronie** (wybierane przy awansach, max 4): Kar98k, MP40, MG42 (strzela tylko gdy stoisz), granaty z okręgiem zasięgu i odrzutem, Panzerschreck (rakieta), miotacz ognia.
 - **Wyposażenie** (max 4): amunicja, przeładowanie, buty, płaszcz, magnes na pierniki, grzaniec, hełm z podszewką.
 - **Znajdźki:** pierniki (doświadczenie), kubek grzańca (leczenie), Panzerschokolade (+30% ruchu i +35% ataku przez 20 s).
-- **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (boss co 3 minuty).
+- **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (boss co 3 minuty). Co piąty boss to Święty Mikołaj, który rzuca wielkimi prezentami.
+- **Krampus** (tylko w grze wieloosobowej, rzadko): wychodzi z lasu, porywa jednego gracza do kosza i porzuca go daleko od oddziału. Zestrzelcie go, zanim ucieknie, a porwany wróci od razu.
 - **Trudność:** każdy pokonany Król Skrzatów daje skrzatom +10% HP i obrażeń.
 - **Bunkier i pomocnik:** po pokonaniu 3 Królów możesz w bunkrze zwerbować jednego pomocnika (Strzelec, Szturmowiec, Kaemista albo Grenadier).
 - **Choinki** są przeszkodami.
