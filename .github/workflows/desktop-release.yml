@@ -1,0 +1,40 @@
+# Builds the Windows app and publishes it to GitHub Releases on every push to main.
+# Installed apps check Releases on start (electron-updater) and update themselves.
+name: Aplikacja Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'tools/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalacja zależności
+        run: npm install --no-audit --no-fund
+
+      - name: Numer wersji (1.0.<nr builda>)
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+
+      - name: Budowa i publikacja instalatora
+        run: npm run release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

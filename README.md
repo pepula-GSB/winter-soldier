@@ -42,6 +42,25 @@ Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, fold
 
 Własną domenę podpinasz w tym samym miejscu (pole **Custom domain**), a u rejestratora dodajesz rekordy DNS wskazujące na GitHub Pages.
 
+## Aplikacja na Windows (pełny ekran, automatyczne aktualizacje)
+
+W folderze `desktop/` jest aplikacja (Electron), która odpala grę na pełnym ekranie i działa offline.
+
+- **Pobranie:** zakładka **Releases** w repo → najnowszy plik `FrontZimowy-Setup-….exe` → uruchom. Instaluje się bez pytań i tworzy skrót na pulpicie.
+- **Aktualizacje:** po każdym pushu na `main` GitHub Actions sam buduje nową wersję (`1.0.<numer builda>`) i wrzuca ją do Releases. Aplikacja przy starcie (i co 30 minut) sprawdza nową wersję, pobiera ją w tle i instaluje przy zamknięciu albo od razu po kliknięciu „Uruchom ponownie” na ekranie startowym.
+- **Sterowanie okna:** F11 przełącza pełny ekran i okno. Przycisk „Wyjdź z gry” jest na ekranie startowym, w pauzie i po śmierci.
+- **Windows SmartScreen:** instalator nie jest podpisany certyfikatem, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie. Kliknij „Więcej informacji” → „Uruchom mimo to”.
+- **Aktualizacje wymagają publicznego repo.** Przy prywatnym repo aplikacja nie zobaczy nowych wersji.
+
+Uruchomienie ze źródeł (wymaga Node.js 20+):
+
+```bash
+cd desktop
+npm install
+npm start          # gra w oknie Electron
+npm run dist       # instalator w desktop/dist/
+```
+
 ## Struktura
 
 ```
@@ -50,6 +69,8 @@ assets/soldier.glb    model żołnierza; czapki to węzły hat_*, mundury uni_*
 assets/postacie.png   podgląd wariantów
 tools/build_soldier.py  generator modelu (Python + numpy): python tools/build_soldier.py assets/soldier.glb
 tools/render_parts.py   podgląd wariantów (matplotlib)
+desktop/              aplikacja Windows (Electron + electron-updater)
+.github/workflows/    automatyczna budowa i publikacja instalatora
 ```
 
 Model jest low-poly z płaskim cieniowaniem, Y w górę, przód w stronę +Z, więc nadaje się też do Godota.

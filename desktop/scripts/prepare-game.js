@@ -1,0 +1,33 @@
+// Copies the web game (../index.html, ../assets) into desktop/game and points it at a bundled three.js,
+// so the desktop app works offline. Run automatically by `npm start` / `npm run dist`.
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..', '..');
+const out = path.join(__dirname, '..', 'game');
+const three = path.dirname(require.resolve('three/package.json'));
+
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+
+// game page with a local import map
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const importmap = '<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>';
+const re = /<script type="importmap">[\s\S]*?<\/script>/;
+if (!re.test(html)) throw new Error('importmap not found in index.html');
+html = html.replace(re, importmap);
+fs.writeFileSync(path.join(out, 'index.html'), html);
+
+// assets
+fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
+fs.copyFileSync(path.join(__dirname, '..', 'build', 'icon.png'), path.join(out, 'icon.png'));
+
+// three.js core + the addons the game imports (and what they import)
+const vend = path.join(out, 'vendor', 'three');
+fs.mkdirSync(path.join(vend, 'addons', 'loaders'), { recursive: true });
+fs.mkdirSync(path.join(vend, 'addons', 'utils'), { recursive: true });
+fs.copyFileSync(path.join(three, 'build', 'three.module.js'), path.join(vend, 'three.module.js'));
+for (const f of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js']) {
+  fs.copyFileSync(path.join(three, 'examples', 'jsm', f), path.join(vend, 'addons', f));
+}
+console.log('Game prepared in', out);

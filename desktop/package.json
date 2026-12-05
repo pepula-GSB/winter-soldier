@@ -1,0 +1,41 @@
+{
+  "name": "front-zimowy",
+  "productName": "Front Zimowy",
+  "version": "1.0.0",
+  "description": "Front Zimowy – gra survivor 3D: żołnierz kontra świąteczne skrzaty",
+  "author": "pepula-GSB",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "prepare-game": "node scripts/prepare-game.js",
+    "start": "npm run prepare-game && electron .",
+    "dist": "npm run prepare-game && electron-builder --win nsis --publish never",
+    "release": "npm run prepare-game && electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "three": "0.160.0"
+  },
+  "build": {
+    "appId": "com.pepulagsb.frontzimowy",
+    "productName": "Front Zimowy",
+    "artifactName": "FrontZimowy-Setup-${version}.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "game/**/*", "package.json"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Front Zimowy"
+    },
+    "publish": [
+      { "provider": "github", "owner": "pepula-GSB", "repo": "winter-soldier", "releaseType": "release" }
+    ]
+  }
+}
