@@ -5,7 +5,8 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
 const out = path.join(__dirname, '..', 'game');
-const three = path.dirname(require.resolve('three/package.json'));
+const three = path.join(__dirname, '..', 'node_modules', 'three');
+if (!fs.existsSync(path.join(three, 'build', 'three.module.js'))) throw new Error('three.js not installed – run npm install in desktop/');
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
