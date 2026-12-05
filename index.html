@@ -161,7 +161,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
   <div class="look"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
   <button class="btn alt" id="bNick">Zmień nick</button>
   <div class="keys">WASD / strzałki: ruch · Spacja: skok · Shift: ślizg · Q: ultimate · E: bunkier · P: pauza (solo) · Strzelanie jest automatyczne<br>Na telefonie: lewy kciuk to joystick, po prawej skok, ślizg i ULT</div>
-  <details class="howto"><summary>Jak grać</summary><p>Skrzaty przejęły las. Trzymaj linię jak najdłużej, zbieraj pierniki, wbijaj poziomy i składaj arsenał. Uważaj na niebieskich skrzatów z workami: rzucają prezentami-bombami, uciekaj z czerwonego koła. Czerwoni skrzaci z czarną paczką to kamikaze: zestrzel ich, zanim dobiegną, bo wybuchają. Rzadziej trafisz na mroźnego skrzata (niebieskie koło: uciekaj albo skacz, bo zamraża) i zielarza z latarnią, który leczy inne skrzaty – jego bij pierwszego. Po pokonaniu 3 Królów możesz zwerbować pomocnika w bunkrze. Co 3 minuty przychodzi Król Skrzatów, a po każdym pokonanym skrzaty mają +10% HP i obrażeń. Liczą się punkty. Możesz grać sam albo w oddziale do 5 osób: jeden zakłada pokój, reszta dołącza kodem.</p></details>
+  <details class="howto"><summary>Jak grać</summary><p>Skrzaty przejęły las. Trzymaj linię jak najdłużej, zbieraj pierniki, wbijaj poziomy i składaj arsenał. Uważaj na niebieskich skrzatów z workami: rzucają prezentami-bombami, uciekaj z czerwonego koła. Czerwoni skrzaci z czarną paczką to kamikaze: zestrzel ich, zanim dobiegną, bo wybuchają. Rzadziej trafisz na mroźnego skrzata (niebieskie koło: uciekaj albo skacz, bo zamraża) i zielarza z latarnią, który leczy inne skrzaty – jego bij pierwszego. Po pokonaniu 3 Królów możesz zwerbować pomocnika w bunkrze. Co 2 minuty przychodzi Król Skrzatów, a po każdym pokonanym skrzaty mają +17% HP i +10% obrażeń, są szybsze i częściej trafiają się elitarne (większe, 3× więcej HP). Liczą się punkty. Możesz grać sam albo w oddziale do 5 osób: jeden zakłada pokój, reszta dołącza kodem.</p></details>
  </div>
  <button class="linkb back" data-go="main" data-pg="solo multi opts">← Wróć do menu</button>
 </div></div>
@@ -355,7 +355,7 @@ const PAS={
  mag:{n:'Magnes na pierniki',d:'+60% zasięgu zbierania',max:4},regen:{n:'Grzaniec',d:'+0,6 HP na sekundę',max:4},
  armor:{n:'Hełm z podszewką',d:'−10% otrzymywanych obrażeń',max:4},
  fire:{n:'Zapalające pociski',d:'Trafione skrzaty płoną przez 2 s',max:3},ric:{n:'Rykoszet',d:'Kule odbijają się do kolejnego skrzata (+1 odbicie na poziom)',max:3},
- crit:{n:'Oko strzelca',d:'+6% szans na trafienie krytyczne (×2 obrażeń)',max:5},vamp:{n:'Racja żywnościowa',d:'Każde zabójstwo leczy 1 HP na poziom',max:3},
+ crit:{n:'Oko strzelca',d:'+6% szans na trafienie krytyczne (×2 obrażeń)',max:5},vamp:{n:'Racja żywnościowa',d:'Zabójstwa leczą: do 1 HP na sekundę na poziom',max:3},
  pack:{n:'Lżejszy plecak',d:'Ślizg odnawia się 20% szybciej; od poziomu 2 podwójny skok',max:3},luck:{n:'Szczęściarz',d:'Grzaniec i Panzerschokolade wypadają częściej',max:3}};
 const MAXW=4,MAXP=5;
 const ULT={stuka:{n:'Nalot Stukasów',d:'Po chwili 8 wybuchów w linii przed tobą',cd:60},trench:{n:'Okop',d:'4 s w okopie: nie ruszasz się, −50% obrażeń, +50% szybkostrzelności',cd:45},
@@ -378,7 +378,7 @@ function _np(id,name,lk,wep,i=0){const a=i*1.26;return{id,name,look:lk,x:i?Math.
  w:{[WEP[wep]?wep:'kar']:1},p:{},cd:{},dash:0,dashCd:0,dx:0,dz:1,moving:false,buff:0,flameT:0,fla:0,fyaw:0,aim:0,aimT:0,down:false,rev:0,pk:0,ps:0,dashing:false,role:null,eb:false,ult:null,ultCd:0,ultPick:0,trench:0,rb:false,jc:0,jpPrev:false}}
 function reset(){for(const r of rings){r.mode=0;r.m.visible=r.f.visible=false}ringMap.clear();
  for(const k in TYPES)TYPES[k].mesh.count=0;
- S={state:'start',t:0,xp:0,need:5,lvl:1,kills:0,en:[],bul:[],proj:[],gems:[],mugs:[],chocs:[],eproj:[],mines:[],strikes:[],spawnT:0,bossNext:180,boss:null,bh:-1,sum:0,tier:0,score:0,h:null,pl:[],ev:[],nid:1,shots:0,krNext:150+Math.random()*120};
+ S={state:'start',t:0,xp:0,need:5,lvl:1,kills:0,en:[],bul:[],proj:[],gems:[],mugs:[],chocs:[],eproj:[],mines:[],strikes:[],spawnT:0,bossNext:120,boss:null,bh:-1,sum:0,tier:0,score:0,h:null,pl:[],ev:[],nid:1,shots:0,krNext:150+Math.random()*120};
  if(hModel)hModel.visible=false;syncModels()}
 const me=()=>S.pl.find(p=>p.id===ME);
 const alive=()=>S.pl.filter(p=>!p.down);
@@ -452,22 +452,25 @@ function fx(t,...a){FX[t](...a);if(NET.mode==='host'&&NET.started&&S.ev.length<1
 function spawn(type,ang){const T=TYPES[type];if(S.en.filter(e=>e.type===type).length>=T.max)return null;const al=alive();const c=al.length?al[(Math.random()*al.length)|0]:{x:0,z:0};
  const a=ang??Math.random()*Math.PI*2,r=type==='boss'?20:17+Math.random()*5;let x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
  const d=Math.hypot(x,z);if(d>ARENA){x*=ARENA/d;z*=ARENA/d}
- const sc=Math.pow(1.1,S.tier)*(1+.3*(NP()-1));const e={id:S.nid++,type,x,z,hp:T.hp*sc,mhp:T.hp*sc,sp:T.sp*(1+Math.min(S.t/900,.3)),dmg:T.dmg*Math.pow(1.1,S.tier),r:T.r,fl:0,ph:Math.random()*6,kx:0,kz:0};S.en.push(e);return e}
+ const sc=Math.pow(1.17,S.tier)*(1+S.t/700)*(1+.3*(NP()-1));const e={id:S.nid++,type,x,z,hp:T.hp*sc,mhp:T.hp*sc,sp:T.sp*(1+Math.min(S.t/900,.3))*(1+Math.min(.45,.035*S.tier)),dmg:T.dmg*DMG(),r:T.r,fl:0,ph:Math.random()*6,kx:0,kz:0};
+ if(S.tier>=2&&!['boss','santa','krampus'].includes(type)&&Math.random()<Math.min(.25,.025*S.tier)){e.el=1;e.hp*=3;e.mhp*=3;e.dmg*=1.6;e.r*=1.25}
+ S.en.push(e);return e}
+function DMG(){return Math.pow(1.1,S.tier)*(1+S.t/1500)}
 function spawner(dt){const t=S.t;S.spawnT-=dt;
  if(S.spawnT<=0){const iv=Math.max(.18,1.0-t*.0035);S.spawnT=iv;const n=Math.round((1+Math.floor(t/75))*(1+.4*(NP()-1)));
-  for(let i=0;i<n;i++){const r=Math.random();if(t>90&&r>.965)spawn('frost');else if(t>75&&r>.94&&r<=.965)spawn('healer');else if(t>30&&r<.1)spawn('thrower');else if(t>60&&r<.18)spawn('kami');else if(t>45&&r<.32)spawn('runner');else if(t>70&&r<.33)spawn('snow');else spawn('gnome')}
+  for(let i=0;i<n;i++){const r=Math.random(),tb=Math.min(.12,.012*S.tier);if(t>90&&r>.965)spawn('frost');else if(t>75&&r>.94&&r<=.965)spawn('healer');else if(t>30&&r<.1+tb)spawn('thrower');else if(t>60&&r<.18+2*tb)spawn('kami');else if(t>45&&r<.32)spawn('runner');else if(t>70&&r<.33+2*tb)spawn('snow');else spawn('gnome')}
   if(t>100&&Math.random()<.03){const a=Math.random()*6.28;for(let i=0;i<14;i++)spawn('gnome',a+i*.04)}}
  if(NP()>1&&alive().length>=2&&t>=S.krNext&&!S.en.some(e=>e.type==='krampus')){S.krNext=t+180+Math.random()*180;const al=alive(),tg=al[(Math.random()*al.length)|0];const e=spawn('krampus');if(e){e.tgt=tg.id;e.hp=e.mhp=260*Math.pow(1.1,S.tier);fx('banner',`Krampus wyszedł z lasu. Poluje na: ${tg.name}!`)}}
  if(t>=S.bossNext&&!S.boss){const sa=S.tier%5===4;S.boss=spawn(sa?'santa':'boss');if(S.boss){S.bossNext=Infinity;S.bn=sa?'Święty Mikołaj':'Król Skrzatów';S.boss.hp=S.boss.mhp=S.boss.hp*(1+.25*S.tier)*(1+.4*(NP()-1));fx('banner',sa?'ŚWIĘTY MIKOŁAJ NADCHODZI! Uważaj na wielkie prezenty':'KRÓL SKRZATÓW NADCHODZI!')}}}
 // ---------- combat ----------
 function hit(e,d,kx=0,kz=0,by=null,cc=false){if(e.hp<=0)return;if(by){e.lh=by;if(cc&&L('crit',by)&&Math.random()<.06*L('crit',by)){d*=2;fx('crit',r1(e.x),r1(e.z))}}e.hp-=d;e.fl=.09;e.kx+=kx;e.kz+=kz;if(e.hp<=0)kill(e)}
 const SCORE={frost:30,healer:40,krampus:300,santa:1500,kami:20,thrower:25,gnome:10,runner:15,snow:60,boss:1000};
-function kill(e){if(e.type==='krampus'&&e.carry){krRelease(e,'uratowany');}if(e.type==='kami'&&!e.blown){e.blown=1;kboom(e.x,e.z,2.6,26*Math.pow(1.1,S.tier),e)}if(e.selfdet)return;S.kills++;S.score+=SCORE[e.type]*(1+.25*S.tier);const T=TYPES[e.type];fx('kill',r1(e.x),r1(.6*T.sc),r1(e.z),e.type==='boss'||e.type==='santa'?1:0);
- const big=e.type==='boss'||e.type==='santa',n=big?20:1,v=big?3:T.xp;for(let i=0;i<n;i++)if(S.gems.length<480)S.gems.push({x:e.x+(Math.random()-.5)*(n>1?3:.2),z:e.z+(Math.random()-.5)*(n>1?3:.2),v,ph:Math.random()*6,pull:false});else S.sum+=v;
- const lk=1+.5*Math.max(0,...S.pl.map(p=>L('luck',p)));if(e.lh&&!e.lh.down&&L('vamp',e.lh))e.lh.hp=Math.min(e.lh.mhp,e.lh.hp+L('vamp',e.lh));
+function kill(e){if(e.type==='krampus'&&e.carry){krRelease(e,'uratowany');}if(e.type==='kami'&&!e.blown){e.blown=1;kboom(e.x,e.z,2.6,26*DMG(),e)}if(e.selfdet)return;S.kills++;S.score+=SCORE[e.type]*(1+.25*S.tier)*(e.el?3:1);const T=TYPES[e.type];fx('kill',r1(e.x),r1(.6*T.sc),r1(e.z),e.type==='boss'||e.type==='santa'?1:0);
+ const big=e.type==='boss'||e.type==='santa',n=big?20:1,v=big?3:T.xp*(e.el?3:1);for(let i=0;i<n;i++)if(S.gems.length<480)S.gems.push({x:e.x+(Math.random()-.5)*(n>1?3:.2),z:e.z+(Math.random()-.5)*(n>1?3:.2),v,ph:Math.random()*6,pull:false});else S.sum+=v;
+ const lk=1+.5*Math.max(0,...S.pl.map(p=>L('luck',p)));if(e.lh&&!e.lh.down&&L('vamp',e.lh)&&(e.lh.vb||0)>0){const h=Math.min(e.lh.vb,L('vamp',e.lh));e.lh.vb-=h;e.lh.hp=Math.min(e.lh.mhp,e.lh.hp+h)}
  if(Math.random()<(e.type==='snow'?.12:.012)*lk&&S.mugs.length<30)S.mugs.push({x:e.x,z:e.z});
  if((e.type==='boss'||e.type==='santa'||Math.random()<(e.type==='snow'?.1:.007)*lk)&&S.chocs.length<20)S.chocs.push({x:e.x+.6,z:e.z});
- if(e===S.boss){const wasSanta=e.type==='santa';S.boss=null;S.tier++;S.bossNext=S.t+180;fx('banner',wasSanta?`Święty Mikołaj pokonany! Trudność ${S.tier+1}`:S.tier===3&&!S.h?'3 Królów pokonanych! Pomocnik czeka w bunkrze (złoty słup światła)':`Król pokonany! Trudność ${S.tier+1}: skrzaty +10% HP i obrażeń`)}}
+ if(e===S.boss){const wasSanta=e.type==='santa';S.boss=null;S.tier++;S.bossNext=S.t+120;fx('banner',wasSanta?`Święty Mikołaj pokonany! Trudność ${S.tier+1}`:S.tier===3&&!S.h?'3 Królów pokonanych! Pomocnik czeka w bunkrze (złoty słup światła)':`Król pokonany! Trudność ${S.tier+1}: skrzaty silniejsze i szybsze`)}}
 function krRelease(e,how){const p=S.pl.find(q=>q.id===e.carry);e.carry=null;if(!p)return;p.carried=0;p.tp=(p.tp|0)+1;p.x=e.x;p.z=e.z;treePush(p,.35);p.inv=1.5;
  fx('poof',r1(e.x),r1(e.z));fx('banner',how==='uratowany'?`${p.name} uratowany z kosza Krampusa!`:`Krampus porzucił ${p.name} daleko od oddziału!`)}
 function krampusAI(e,dt){
@@ -483,7 +486,7 @@ function krampusAI(e,dt){
  if(d>.6){e.x+=dx/d*Math.min(d,sp*dt);e.z+=dz/d*Math.min(d,sp*dt)}
  p.x=e.x;p.z=e.z;p.y=0;p.inv=Math.max(p.inv,.2);
  if(d<=.6||e.ct>7){krRelease(e,'porzucony');e.hp=0;e.selfdet=1;e.gone=1}}
-function hurt(p,dmg){if(p.down||p.inv>0||p.carried)return;dmg*=(1-.1*L('armor',p))*(p.trench>0?.5:1);if(p.eb)dmg*=.85;p.hp-=dmg;p.inv=.6;if(p.hp<=0){p.hp=0;p.down=true;p.rev=0;if(NP()>1)fx('banner',`${p.name} jest ranny!`)}}
+function hurt(p,dmg){if(p.down||p.inv>0||p.carried)return;dmg*=(1-.1*L('armor',p))*(p.trench>0?.5:1);if(p.eb)dmg*=.85;p.hp-=dmg;p.inv=.4;if(p.hp<=0){p.hp=0;p.down=true;p.rev=0;if(NP()>1)fx('banner',`${p.name} jest ranny!`)}}
 function nearest(rng,pick,o){let best=null,bd=rng*rng;for(const e of S.en){if(e.hp<=0)continue;const dx=e.x-o.x,dz=e.z-o.z,d=dx*dx+dz*dz;if(pick==='fat'){if(d<bd&&(!best||e.hp>best.hp))best=e}else if(d<bd){bd=d;best=e}}return best}
 function shoot(dirA,spd,dmg,pierce,life,o,red=false){const by=o&&o.w?o:null;S.bul.push({x:o.x+Math.sin(dirA)*.4,z:o.z+Math.cos(dirA)*.4,y:(o.y||0)+1.15,vx:Math.sin(dirA)*spd,vz:Math.cos(dirA)*spd,dmg,pierce,l:life,hit:new Set(),by,red,ric:by&&!red?L('ric',by):0});S.shots++}
 function boom(x,z,rad,dmg,g,by=null){fx('boom',r1(x),r1(z),rad,g?1:0);
@@ -704,7 +707,7 @@ $('bSolo').onclick=startSolo;$('bHost').onclick=hostRoom;
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();joinRoom($('joinIn').value)});
 function snap(){return{t:'st',st:S.state,tm:r1(S.t),sc:Math.floor(S.score),ti:S.tier,lv:S.lvl,xp:Math.floor(S.xp),nd:S.need,k:S.kills,sh:S.shots,bh:S.bh,bn:S.bn||'',
  pl:S.pl.map(p=>({id:p.id,n:p.name,lk:p.look,x:r2(p.x),z:r2(p.z),y:r2(p.y),yw:r2(p.yaw),mv:p.moving?1:0,hp:Math.ceil(p.hp),mh:p.mhp,dn:p.down?1:0,cr:p.carried?1:0,ro:p.role||'',eb:p.eb?1:0,u:p.ult||'',uc:Math.ceil(Math.max(0,p.ultCd)),up:p.ultPick?1:0,tr:p.trench>0?r1(p.trench):0,ps:p.ps|0,fz:p.frz>0?r1(p.frz):0,tp:p.tp|0,rv:r1(p.rev),pk:p.pk,w:p.w,p:p.p,bf:Math.ceil(Math.max(0,p.buff)),am:p.aimT>0?r2(p.aim):null,fl:p.fla>0?r2(p.fyaw):null,iv:p.inv>0?1:0})),
- en:S.en.map(e=>[e.id,TI[e.type],r1(e.x),r1(e.z),e.arm!=null?1:0,e.fl>0?1:0,e.chg!=null?1:0,e.burn>0?1:0]),
+ en:S.en.map(e=>[e.id,TI[e.type],r1(e.x),r1(e.z),e.arm!=null?1:0,e.fl>0?1:0,e.chg!=null?1:0,e.burn>0?1:0,e.el?1:0]),
  bu:S.bul.map(b=>[r1(b.x),r1(b.z),r1(b.y),r1(b.vx),r1(b.vz),b.red?1:0]),mn:S.mines.map(m=>[r1(m.x),r1(m.z)]),sk:S.strikes.map(k=>[k.id,r1(k.x),r1(k.z),k.rad]),
  pr:S.proj.map(p=>p.k==='g'?[0,p.id,r1(p.sx),r1(p.sz),r1(p.tx),r1(p.tz),r2(p.t),p.T,p.rad]:[1,p.id,r1(p.x),r1(p.z),r1(p.y),r1(p.vx),r1(p.vz)]),
  ep:S.eproj.map(p=>[p.id,r1(p.sx),r1(p.sz),r1(p.tx),r1(p.tz),r2(p.t),r2(p.T),p.rad]),
@@ -724,7 +727,7 @@ function applySnap(d){const prev=S.state;S.state=['play','level','end'].includes
   keep.push(p)}
  S.pl=keep;
  const old=new Map(S.en.map(e=>[e.id,e]));S.en=arr(d.en).slice(0,700).map(a=>{const id=N(a[0]),type=TK[a[1]]||'gnome';let e=old.get(id);if(!e||e.type!==type)e={id,type,x:N(a[2]),z:N(a[3]),ph:Math.random()*6,r:TYPES[type].r,hp:1};
-  e.tx=N(a[2]);e.tz=N(a[3]);e.arm=a[4]?1:null;e.chg=a[6]?1:null;e.burn=a[7]?1:0;e.fl=a[5]?.09:0;return e});
+  e.tx=N(a[2]);e.tz=N(a[3]);e.arm=a[4]?1:null;e.chg=a[6]?1:null;e.burn=a[7]?1:0;e.el=a[8]?1:0;e.fl=a[5]?.09:0;return e});
  S.bul=arr(d.bu).slice(0,600).map(a=>({x:N(a[0]),z:N(a[1]),y:N(a[2]),vx:N(a[3]),vz:N(a[4]),red:!!a[5]}));S.mines=arr(d.mn).slice(0,90).map(a=>({x:N(a[0]),z:N(a[1])}));S.strikes=arr(d.sk).slice(0,40).map(a=>({id:N(a[0]),x:N(a[1]),z:N(a[2]),rad:Math.min(5,N(a[3]))}));
  S.proj=arr(d.pr).slice(0,80).map(a=>a[0]===0?{k:'g',id:N(a[1]),sx:N(a[2]),sz:N(a[3]),tx:N(a[4]),tz:N(a[5]),t:N(a[6]),T:Math.max(.1,N(a[7])),rad:Math.min(6,N(a[8])),x:N(a[2]),z:N(a[3]),y:1.2}:{k:'r',id:N(a[1]),x:N(a[2]),z:N(a[3]),y:N(a[4]),vx:N(a[5]),vz:N(a[6])});
  S.eproj=arr(d.ep).slice(0,80).map(a=>({id:N(a[0]),sx:N(a[1]),sz:N(a[2]),tx:N(a[3]),tz:N(a[4]),t:N(a[5]),T:Math.max(.1,N(a[6])),rad:Math.min(4,N(a[7])),sp:N(a[0])%6,x:N(a[1]),z:N(a[2]),y:.6}));
@@ -747,7 +750,7 @@ function netTick(dt){if(NET.mode==='host'&&NET.started){NET.sendT-=dt;if(NET.sen
 const D=new THREE.Object3D(),Q=new THREE.Quaternion(),ZA=V(0,0,1);
 function update(dt){S.t+=dt;S.score+=5*dt;
  const m=me();if(m)moveLocal(m,dt);
- for(const p of S.pl){p.inv-=dt;p.aimT-=dt;p.fla-=dt;if(p.frz>0)p.frz-=dt;if(p.ultCd>0)p.ultCd-=dt;if(p.trench>0)p.trench-=dt;if(p.dashing)p.inv=Math.max(p.inv,.05);if(!p.down&&L('regen',p))p.hp=Math.min(p.mhp,p.hp+.6*L('regen',p)*dt);if(p.buff>0)p.buff-=dt}
+ for(const p of S.pl){p.inv-=dt;p.aimT-=dt;p.fla-=dt;if(p.frz>0)p.frz-=dt;if(p.ultCd>0)p.ultCd-=dt;if(p.trench>0)p.trench-=dt;if(L('vamp',p))p.vb=Math.min(2*L('vamp',p),(p.vb||0)+dt*L('vamp',p));if(p.dashing)p.inv=Math.max(p.inv,.05);if(!p.down&&L('regen',p))p.hp=Math.min(p.mhp,p.hp+.6*L('regen',p)*dt);if(p.buff>0)p.buff-=dt}
  if(NP()>1){for(const p of S.pl){p.rb=!p.down&&S.pl.some(o=>o!==p&&!o.down&&(o.role==='radio'||p.role==='radio')&&Math.hypot(o.x-p.x,o.z-p.z)<6)}
   for(const q of S.pl){if(q.down)continue;if(q.role==='medic')for(const o of S.pl)if(o!==q&&!o.down&&Math.hypot(o.x-q.x,o.z-q.z)<4)o.hp=Math.min(o.mhp,o.hp+2*dt);
 }
@@ -763,14 +766,14 @@ function update(dt){S.t+=dt;S.score+=5*dt;
   if(TYPES[e.type].krampus){krampusAI(e,dt);continue}
   let mv=1;if(TYPES[e.type].kami){if(e.arm==null&&d<2.1)e.arm=.8;if(e.arm!=null){mv=0;e.arm-=dt;if(e.arm<=0){e.selfdet=1;e.hp=0;kill(e);if(S.state!=='play')return;continue}}}
   if(TYPES[e.type].santa){e.cd=(e.cd??2)-dt;if(e.cd<=0&&d<20){e.cd=2.4;const lead=.5;for(let i=0;i<3;i++){const tx=tp.x+(tp.moving?tp.dx*6*lead:0)+(i?(Math.random()-.5)*7:0),tz=tp.z+(tp.moving?tp.dz*6*lead:0)+(i?(Math.random()-.5)*7:0);
-    S.eproj.push({id:S.nid++,sx:e.x,sz:e.z,tx,tz,t:0,T:1.1+d*.03+i*.15,x:e.x,z:e.z,y:2.5,dmg:28*Math.pow(1.1,S.tier),rad:3,sp:Math.random()*6})}}}
+    S.eproj.push({id:S.nid++,sx:e.x,sz:e.z,tx,tz,t:0,T:1.1+d*.03+i*.15,x:e.x,z:e.z,y:2.5,dmg:28*DMG(),rad:3,sp:Math.random()*6})}}}
   if(TYPES[e.type].frost){e.fcd=(e.fcd||0)-dt;if(e.chg==null&&e.fcd<=0&&d<3)e.chg=.7;
    if(e.chg!=null){mv=0;e.chg-=dt;if(e.chg<=0){e.chg=null;e.fcd=4.5;fx('frost',r1(e.x),r1(e.z),3.2);for(const p of S.pl)if(!p.down&&!p.carried&&p.y<.6&&Math.hypot(p.x-e.x,p.z-e.z)<3.4){p.frz=1;p.moving=false}}}}
   if(TYPES[e.type].healer){mv=d>11?1:d<8?-.8:0;e.hcd=(e.hcd??2)-dt;if(e.hcd<=0){let any=false;around(e.x,e.z,o=>{if(o!==e&&o.hp<o.mhp&&Math.hypot(o.x-e.x,o.z-e.z)<5.5)any=true},3);
     if(any){e.hcd=3;around(e.x,e.z,o=>{if(o===e||Math.hypot(o.x-e.x,o.z-e.z)>=5.5)return;const big=o.type==='boss'||o.type==='santa';o.hp=Math.min(o.mhp,o.hp+o.mhp*(big?.03:.25))},3);fx('hpulse',r1(e.x),r1(e.z),5.5)}else e.hcd=.5}}
   if(TYPES[e.type].ranged){mv=d>9?1:d<6?-.8:0;const dir=e.ph%2<1?1:-1;e.x+=(-dz/d*dir*.5)*e.sp*dt*(mv===0);e.z+=(dx/d*dir*.5)*e.sp*dt*(mv===0);
    e.cd=(e.cd??1.5+Math.random()*2)-dt;if(e.cd<=0&&d<13){e.cd=2.6+Math.random()*1.2;const lead=.35,tx=tp.x+(tp.moving?tp.dx*6*lead:0),tz=tp.z+(tp.moving?tp.dz*6*lead:0),T=.9+d*.035;
-    S.eproj.push({id:S.nid++,sx:e.x,sz:e.z,tx,tz,t:0,T,x:e.x,z:e.z,y:.6,dmg:14*Math.pow(1.1,S.tier),rad:1.5,sp:Math.random()*6})}}
+    S.eproj.push({id:S.nid++,sx:e.x,sz:e.z,tx,tz,t:0,T,x:e.x,z:e.z,y:.6,dmg:14*DMG(),rad:1.5,sp:Math.random()*6})}}
   const sl=e.slow>0?.4:1;e.x+=(dx/d*e.sp*mv*sl+e.kx)*dt;e.z+=(dz/d*e.sp*mv*sl+e.kz)*dt;e.kx*=.9;e.kz*=.9;e.fl-=dt;
   around(e.x,e.z,o=>{if(o===e)return;const ox=e.x-o.x,oz=e.z-o.z,od=Math.hypot(ox,oz),mm=e.r+o.r;if(od<mm&&od>1e-4){const p=(mm-od)*.5;e.x+=ox/od*p;e.z+=oz/od*p}},1);treePush(e,e.r);
   if(e.dmg>0){if(S.h&&Math.hypot(S.h.x-e.x,S.h.z-e.z)<e.r+.35)hurtHelper(e.dmg);
@@ -838,7 +841,7 @@ function draw(dt,t){const m=me(),live=dt>0;
  blob.visible=!!m;if(m){blob.position.x=cx;blob.position.z=cz;blob.scale.setScalar(1/(1+m.y*.4))}
  // enemies face the nearest soldier
  for(const k in TYPES){const T=TYPES[k];let c=0;for(const e of S.en){if(e.type!==k)continue;const hop=k==='snow'?0:Math.abs(Math.sin(t*9+e.ph))*.12*T.sc;const tp=S.pl.length?nearestPlayer(e.x,e.z,false):{x:0,z:0};
-   D.position.set(e.x,hop,e.z);D.rotation.set(0,Math.atan2(tp.x-e.x,tp.z-e.z),k==='snow'?0:Math.sin(t*9+e.ph)*.12);D.scale.setScalar(T.sc*(e.fl>0?1.18:1)*(e.arm!=null||e.chg!=null?1+.18*Math.abs(Math.sin(t*28)):1));D.updateMatrix();if(c<T.max)T.mesh.setMatrixAt(c++,D.matrix)}
+   D.position.set(e.x,hop,e.z);D.rotation.set(0,Math.atan2(tp.x-e.x,tp.z-e.z),k==='snow'?0:Math.sin(t*9+e.ph)*.12);D.scale.setScalar(T.sc*(e.el?1.3:1)*(e.fl>0?1.18:1)*(e.arm!=null||e.chg!=null?1+.18*Math.abs(Math.sin(t*28)):1));D.updateMatrix();if(c<T.max)T.mesh.setMatrixAt(c++,D.matrix)}
   T.mesh.count=c;T.mesh.instanceMatrix.needsUpdate=true}
  let c=0;for(const g of S.gems){if(c>=500)break;D.position.set(g.x,.35+Math.sin(t*3+g.ph)*.08,g.z);D.rotation.set(0,t*2+g.ph,0);D.scale.setScalar(1.1);D.updateMatrix();GEMG.setMatrixAt(c++,D.matrix)}GEMG.count=c;GEMG.instanceMatrix.needsUpdate=true;
  c=0;for(const p of S.eproj){if(c>=80)break;D.position.set(p.x,p.y,p.z);D.rotation.set(p.t*7+p.sp,p.t*5,0);D.scale.setScalar(p.rad>2?2.8:1.1);D.updateMatrix();EPG.setMatrixAt(c++,D.matrix)}EPG.count=c;EPG.instanceMatrix.needsUpdate=true;D.rotation.set(0,0,0);

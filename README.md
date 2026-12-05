@@ -36,9 +36,9 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 - **Ultimate:** gdy dwie umiejętności (bronie lub wyposażenie) dojdą do 5. poziomu, wybierasz jedno: Nalot Stukasów, Okop, Flara albo Gwizdek sierżanta. Odpalasz klawiszem **Q** albo przyciskiem ULT.
 - **Specjalizacje oddziałowe** (tylko multi, wybierane w lobby): Sanitariusz (szybsze podnoszenie, leczenie kolegów obok), Radiooperator (+15% szybkostrzelności przy koledze), Inżynier (osłona: on i koledzy do 5 m od niego dostają o 15% mniej obrażeń).
 - **Znajdźki:** pierniki (doświadczenie), kubek grzańca (leczenie), Panzerschokolade (+30% ruchu i +35% ataku przez 20 s).
-- **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (boss co 3 minuty). Co piąty boss to Święty Mikołaj, który rzuca wielkimi prezentami. Rzadko: mroźny skrzat (po naładowaniu niebieskiego koła zamraża graczy w zasięgu na 1 s; skok go unika) i zielarz z latarnią (trzyma dystans i co 3 s leczy skrzaty wokół o 25%, bossów o 3%).
+- **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (boss co 2 minuty). Co piąty boss to Święty Mikołaj, który rzuca wielkimi prezentami. Rzadko: mroźny skrzat (po naładowaniu niebieskiego koła zamraża graczy w zasięgu na 1 s; skok go unika) i zielarz z latarnią (trzyma dystans i co 3 s leczy skrzaty wokół o 25%, bossów o 3%).
 - **Krampus** (tylko w grze wieloosobowej, rzadko): wychodzi z lasu, porywa jednego gracza do kosza i porzuca go daleko od oddziału. Zestrzelcie go, zanim ucieknie, a porwany wróci od razu.
-- **Trudność:** każdy pokonany Król Skrzatów daje skrzatom +10% HP i obrażeń.
+- **Trudność:** każdy pokonany boss daje skrzatom +17% HP, +10% obrażeń i szybkość; z czasem rosną też same z siebie. Od trudności 3 pojawiają się elitarne skrzaty (większe, 3× HP).
 - **Bunkier i pomocnik:** po pokonaniu 3 Królów możesz w bunkrze zwerbować jednego pomocnika (Strzelec, Szturmowiec, Kaemista albo Grenadier).
 - **Choinki** są przeszkodami.
 - **Muzyka:** marsz „Erika” w wersji z dzwonkami (nagranie własne, FL Studio). Głośność muzyki i efektów ustawiasz na ekranie startowym albo w grze pod przyciskiem ♪.
