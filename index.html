@@ -624,7 +624,7 @@ function _np(id,name,lk,wep,i=0){const a=i*1.26;return{id,name,look:lk,x:i?Math.
  w:{[WEP[wep]?wep:'kar']:1},p:{},cd:{},dash:0,dashCd:0,dx:0,dz:1,moving:false,buff:0,flameT:0,fla:0,fyaw:0,aim:0,aimT:0,down:false,rev:0,pk:0,ps:0,dashing:false,role:null,eb:false,ult:null,ultCd:0,ultPick:0,trench:0,rb:false,jc:0,jpPrev:false}}
 function reset(){for(const r of rings){r.mode=0;r.m.visible=r.f.visible=false}ringMap.clear();
  for(const k in TYPES)TYPES[k].mesh.count=0;
- S={state:'start',t:0,xp:0,need:10,lvl:1,kills:0,en:[],bul:[],proj:[],gems:[],mugs:[],chocs:[],radios:[],barr:null,radioNext:75,eproj:[],nb:[],mines:[],strikes:[],spawnT:0,bossNext:120,boss:null,bh:-1,sum:0,tier:0,score:0,h:null,pl:[],ev:[],nid:1,shots:0,krNext:150+Math.random()*120};
+ S={state:'start',t:0,xp:0,need:7,lvl:1,kills:0,en:[],bul:[],proj:[],gems:[],mugs:[],chocs:[],radios:[],barr:null,radioNext:75,eproj:[],nb:[],mines:[],strikes:[],spawnT:0,bossNext:120,boss:null,bh:-1,sum:0,tier:0,score:0,h:null,pl:[],ev:[],nid:1,shots:0,krNext:150+Math.random()*120};
  if(hModel)hModel.visible=false;syncModels()}
 const me=()=>S.pl.find(p=>p.id===ME);
 const alive=()=>S.pl.filter(p=>!p.down);
@@ -1074,7 +1074,7 @@ function update(dt){S.t+=dt;S.score+=5*dt;
    const dp=Math.hypot(x-p.x,z-p.z);if(dp<3.5){x=p.x+(x-p.x)/(dp||1)*3.5;z=p.z+(z-p.z)/(dp||1)*3.5}
    S.strikes.push({id:S.nid++,x,z,t:.9,rad:2.6,dmg:95*dmgMul(p)*(1+.12*S.tier),by:p})}}
  S.bh=S.boss&&S.boss.hp>0?Math.round(S.boss.hp/S.boss.mhp*100):-1;
- let up=0;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.floor(8+S.lvl*6+S.lvl*S.lvl*.15);up++}
+ let up=0;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.floor(6.5+S.lvl*4.6+S.lvl*S.lvl*.185);up++}
  if(up){for(const p of S.pl)p.pk+=up;S.state='level';fx('lvl')}
 }
 // ---------- render ----------
