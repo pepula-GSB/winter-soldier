@@ -1,8 +1,8 @@
 {
   "name": "front-zimowy",
-  "productName": "Front Zimowy",
+  "productName": "Winter Soldier",
   "version": "1.0.0",
-  "description": "Front Zimowy – gra survivor 3D: żołnierz kontra świąteczne skrzaty",
+  "description": "Winter Soldier – gra survivor 3D: żołnierz kontra świąteczne skrzaty",
   "author": "pepula-GSB",
   "main": "main.js",
   "private": true,
@@ -23,8 +23,8 @@
   },
   "build": {
     "appId": "com.pepulagsb.frontzimowy",
-    "productName": "Front Zimowy",
-    "artifactName": "FrontZimowy-Setup-${version}.${ext}",
+    "productName": "Winter Soldier",
+    "artifactName": "WinterSoldier-Setup-${version}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -44,7 +44,7 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Front Zimowy"
+      "shortcutName": "Winter Soldier"
     },
     "publish": [
       {

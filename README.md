@@ -58,7 +58,7 @@ Własną domenę podpinasz w tym samym miejscu (pole **Custom domain**), a u rej
 
 W folderze `desktop/` jest aplikacja (Electron), która odpala grę na pełnym ekranie i działa offline.
 
-- **Pobranie:** zakładka **Releases** w repo → najnowszy plik `FrontZimowy-Setup-….exe` → uruchom. Instaluje się bez pytań i tworzy skrót na pulpicie.
+- **Pobranie:** zakładka **Releases** w repo → najnowszy plik `WinterSoldier-Setup-….exe` → uruchom. Instaluje się bez pytań i tworzy skrót „Winter Soldier” na pulpicie.
 - **Aktualizacje:** po każdym pushu na `main` GitHub Actions sam buduje nową wersję (`1.0.<numer builda>`) i wrzuca ją do Releases. Aplikacja przy starcie (i co 30 minut) sprawdza nową wersję, pobiera ją w tle i instaluje przy zamknięciu albo od razu po kliknięciu „Uruchom ponownie” na ekranie startowym.
 - **Sterowanie okna:** F11 przełącza pełny ekran i okno. Przycisk „Wyjdź z gry” jest na ekranie startowym, w pauzie i po śmierci.
 - **Windows SmartScreen:** instalator nie jest podpisany certyfikatem, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie. Kliknij „Więcej informacji” → „Uruchom mimo to”.

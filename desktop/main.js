@@ -1,4 +1,4 @@
-// Front Zimowy – desktop shell (Electron): fullscreen window, offline game files, auto-update from GitHub Releases.
+// Winter Soldier – desktop shell (Electron): fullscreen window, offline game files, auto-update from GitHub Releases.
 const { app, BrowserWindow, protocol, net, ipcMain } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -10,6 +10,13 @@ const GAME_DIR = path.join(__dirname, 'game');
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
 ]);
+
+// Keep nick, look and scores from the app's old name (Front Zimowy) after the rename.
+{
+  const fs = require('fs');
+  const legacy = path.join(app.getPath('appData'), 'Front Zimowy');
+  if (fs.existsSync(legacy)) app.setPath('userData', legacy);
+}
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -27,7 +34,7 @@ function createWindow() {
     height: 800,
     fullscreen: true,
     backgroundColor: '#cdd9e3',
-    title: 'Front Zimowy',
+    title: 'Winter Soldier',
     icon: path.join(__dirname, 'game', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
