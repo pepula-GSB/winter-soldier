@@ -456,7 +456,7 @@ function wallCol(x1,z1,x2,z2){const L=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.
   for(let k=-1;k<=1;k++){const[cx2,,cz2]=T(0,0,k*1.5);addTree(cx2,cz2,1.45)}}
  tank(-22,-30,.6,.9);tank(10,42,-1.1,-.5);tank(46,-8,2.2,.3);
  // czech hedgehog lines
- function hog(x,z){MAPF.hog.push({x,z});FXZ.push({x,z,r:1.6});for(const r of[[.6,0,.3],[-.6,0,-.3],[0,.9,1.2]])L.push(P(box(.14,.14,1.8),'#3a3a3c',Mx([x,.55,z],r)));L.push(P(box(.5,.05,.5),SN,Mx([x,1.05,z])));addTree(x,z,.62)}
+ function hog(x,z){MAPF.hog.push({x,z});FXZ.push({x,z,r:1.6});for(const r of[[.6,0,.3],[-.6,0,-.3],[0,.9,1.2]])L.push(P(box(.14,.14,1.8),'#3a3a3c',Mx([x,.55,z],r)));addTree(x,z,.62)}
  for(let i=0;i<7;i++)hog(-46,-12+i*3.4);for(let i=0;i<6;i++)hog(-6+i*3.4,-46+Math.sin(i)*1.5);for(let i=0;i<4;i++)hog(48,22+i*3.4);
  // supply dump next to the bunker
  const dump=[[4,-22],[4.9,-22.6],[4.3,-21.1],[-4.2,-22.3],[-4.8,-21.4]];dump.forEach(([x,z],i)=>{MAPF.dump.push({x,z});if(i%2){L.push(P(cyl(.32,.32,.9,10),'#4f5a3a',Mx([x,.45,z])));L.push(P(cyl(.33,.33,.06,10),SN,Mx([x,.92,z])))}else{L.push(P(box(.8,.7,.8),'#7a5a32',Mx([x,.35,z],[0,W2(),0])));L.push(P(box(.82,.06,.82),SN,Mx([x,.73,z],[0,W2(),0])))}addTree(x,z,.45)});
