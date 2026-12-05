@@ -17,6 +17,10 @@ const importmap = '<script type="importmap">{"imports":{"three":"./vendor/three/
 const re = /<script type="importmap">[\s\S]*?<\/script>/;
 if (!re.test(html)) throw new Error('importmap not found in index.html');
 html = html.replace(re, importmap);
+// PeerJS (multiplayer) from node_modules instead of the CDN
+const peerSrc = '<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>';
+if (!html.includes(peerSrc)) throw new Error('peerjs script tag not found in index.html');
+html = html.replace(peerSrc, '<script src="./vendor/peerjs.min.js"></script>');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
 // assets
@@ -28,6 +32,7 @@ const vend = path.join(out, 'vendor', 'three');
 fs.mkdirSync(path.join(vend, 'addons', 'loaders'), { recursive: true });
 fs.mkdirSync(path.join(vend, 'addons', 'utils'), { recursive: true });
 fs.copyFileSync(path.join(three, 'build', 'three.module.js'), path.join(vend, 'three.module.js'));
+fs.copyFileSync(path.join(__dirname, '..', 'node_modules', 'peerjs', 'dist', 'peerjs.min.js'), path.join(out, 'vendor', 'peerjs.min.js'));
 for (const f of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js']) {
   fs.copyFileSync(path.join(three, 'examples', 'jsm', f), path.join(vend, 'addons', f));
 }

@@ -1,6 +1,8 @@
-# Front Zimowy (winter-soldier)
+# Winter Soldier
 
-Przeglądarkowa gra w stylu survivor (Megabonk / Vampire Survivors) w 3D. Żołnierz w zimowym lesie odpiera hordy świątecznych skrzatów. Gra działa na komputerze i na telefonie, bez instalacji.
+![Winter Soldier](assets/splash.jpg)
+
+Przeglądarkowa gra w stylu survivor (Megabonk / Vampire Survivors) w 3D. Żołnierz w zimowym lesie odpiera hordy świątecznych skrzatów, sam albo w oddziale do 5 osób. Gra działa na komputerze i na telefonie, bez instalacji.
 
 ![Warianty postaci](assets/postacie.png)
 
@@ -10,10 +12,20 @@ Przeglądarkowa gra w stylu survivor (Megabonk / Vampire Survivors) w 3D. Żołn
 - **Skok:** Spacja · przycisk SKOK
 - **Ślizg:** Shift · przycisk ŚLIZG
 - **Bunkier:** E przy drzwiach · przycisk „Wejdź do bunkra”
-- **Pauza:** P lub Esc
+- **Pauza:** P lub Esc (tylko solo)
 - Strzelanie jest automatyczne, w najbliższego skrzata.
 
 Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabitych przeciwników. Najlepsze wyniki zapisują się w przeglądarce.
+
+## Gra wieloosobowa (do 5 graczy)
+
+- Przy włączeniu gra pyta o **nick** (zapamiętuje ostatni).
+- Jeden gracz klika **Załóż pokój** i podaje kolegom 4-znakowy kod, reszta wpisuje go i klika **Dołącz**. Założyciel startuje grę, gdy wszyscy są w lobby.
+- Każdy ma własny wygląd, broń startową, bronie i ulepszenia. Doświadczenie jest wspólne: przy awansie każdy wybiera swoje ulepszenie, a gra czeka na wszystkich.
+- Ranny żołnierz leży, dopóki kolega nie postoi przy nim 3 sekundy. Gra kończy się, gdy padnie cały oddział.
+- Liczba i wytrzymałość skrzatów rosną z liczbą graczy. Pomocnik z bunkra jest jeden na oddział.
+- Działa bez własnego serwera: przeglądarki łączą się bezpośrednio (WebRTC przez PeerJS, darmowy publiczny serwer do zestawienia połączenia). Gra zakładającego liczy cały świat, więc gdy on wyjdzie, gra kończy się dla wszystkich. W rzadkich sieciach (niektóre komórkowe lub firmowe) połączenie może się nie udać.
+- Przeglądarka i aplikacja Windows mogą grać razem.
 
 ## Zawartość
 

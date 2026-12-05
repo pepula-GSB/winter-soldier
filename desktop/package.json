@@ -18,15 +18,27 @@
   "devDependencies": {
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8",
-    "three": "0.160.0"
+    "three": "0.160.0",
+    "peerjs": "1.5.4"
   },
   "build": {
     "appId": "com.pepulagsb.frontzimowy",
     "productName": "Front Zimowy",
     "artifactName": "FrontZimowy-Setup-${version}.${ext}",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "game/**/*", "package.json"],
-    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "game/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -35,7 +47,12 @@
       "shortcutName": "Front Zimowy"
     },
     "publish": [
-      { "provider": "github", "owner": "pepula-GSB", "repo": "winter-soldier", "releaseType": "release" }
+      {
+        "provider": "github",
+        "owner": "pepula-GSB",
+        "repo": "winter-soldier",
+        "releaseType": "release"
+      }
     ]
   }
 }
