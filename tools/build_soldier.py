@@ -35,6 +35,21 @@ MATS = {
     "tropen":  ((0xa3, 0x92, 0x5f), 0.0, 0.9),
     "tropen_c":((0x93, 0x83, 0x52), 0.0, 0.9),
     "tropen_t":((0x9a, 0x8b, 0x5e), 0.0, 0.9),
+    "panzer":  ((0x22, 0x23, 0x24), 0.0, 0.85),
+    "panzer_c":((0x16, 0x16, 0x17), 0.0, 0.85),
+    "tarn":    ((0x7d, 0x7c, 0x55), 0.0, 0.9),
+    "tarn1":   ((0x4a, 0x53, 0x33), 0.0, 0.9),
+    "tarn2":   ((0x9e, 0x86, 0x58), 0.0, 0.9),
+    "parka":   ((0x7a, 0x7e, 0x77), 0.0, 0.95),
+    "parka_c": ((0x5c, 0x60, 0x5a), 0.0, 0.95),
+    "furtrim": ((0xd6, 0xcf, 0xc0), 0.0, 1.0),
+    "sw_r":    ((0xb3, 0x20, 0x2c), 0.0, 0.95),
+    "sw_w":    ((0xf0, 0xec, 0xe4), 0.0, 0.95),
+    "sw_g":    ((0x2e, 0x6b, 0x3a), 0.0, 0.95),
+    "whelm":   ((0xe4, 0xe4, 0xde), 0.2, 0.7),
+    "santa":   ((0xc0, 0x1e, 0x2a), 0.0, 0.9),
+    "wool":    ((0x6a, 0x6e, 0x72), 0.0, 1.0),
+    "capblack":((0x1e, 0x1f, 0x21), 0.0, 0.9),
 }
 tris = {}  # group -> material -> list of (3,3) arrays
 CUR = "base"
@@ -277,6 +292,52 @@ group("uni_feldbluse"); tunic("bluse", "bluse_c", "bluse_t")
 group("uni_winter");    tunic("winter", "winter_c", "winter_t", hood=True)
 group("uni_tropen");    tunic("tropen", "tropen_c", "tropen_t")
 
+# 5) Panzer wrap jacket (black, short, double-breasted)
+group("uni_panzer")
+tunic("panzer", "panzer_c", "panzer", pockets=False)
+beam("panzer_c", (-0.10, 1.40, 0.17), (0.08, 0.86, 0.19), 0.05, 0.012)
+for i in range(3):
+    sphere("button", T(0.10, 0.92 + i * 0.12, 0.18), 0.011, 6, 3)
+
+# 6) camouflage smock (splinter-style patches)
+group("uni_tarn")
+tunic("tarn", "tarn1", "trouser")
+import random as _r
+_r.seed(44)
+for i in range(46):
+    th = _r.uniform(0, 2 * math.pi); y = _r.uniform(0.84, 1.36)
+    rr = (0.236 if y < 1.0 else 0.217) + 0.006
+    col = "tarn1" if i % 2 else "tarn2"
+    box(col, T(rr * math.sin(th), y, rr * math.cos(th) * ZS) @ Ry(th) @ Rz(_r.uniform(-0.8, 0.8)), _r.uniform(0.05, 0.11), _r.uniform(0.03, 0.07), 0.01)
+for sh, el, hd in ARMS:
+    for k in range(4):
+        p = np.array(sh) + (np.array(el) - np.array(sh)) * (0.2 + 0.2 * k)
+        box("tarn1" if k % 2 else "tarn2", T(*(p + np.array([0, 0, 0.065]))), 0.06, 0.04, 0.01)
+
+# 7) parka with fur-trimmed hood
+group("uni_parka")
+frustum("parka", T(0, 0.62, 0) @ S(1, 1, ZS), 0.25, 0.212, 0.38, 10)
+upper("parka", "parka_c")
+for sx in (+1, -1):
+    frustum("trouser", T(0.095 * sx, 0.40, 0.0), 0.075, 0.085, 0.22, 8)
+box("parka_c", T(0, 0.98, 0.205), 0.02, 0.62, 0.012)
+for sx in (+1, -1):
+    box("parka", T(0.12 * sx, 0.84, 0.205) @ Ry(0.25 * sx), 0.11, 0.12, 0.02)
+sphere("parka", T(0, 1.47, -0.12) @ S(1.15, 0.72, 0.85), 0.115, 8, 4)
+frustum("furtrim", T(0, 1.42, -0.03) @ Rx(-1.2) @ S(1.25, 1, 0.9), 0.12, 0.12, 0.04, 10, caps=False)
+sleeves("parka", "furtrim")
+
+# 8) Christmas sweater
+group("uni_sweter")
+tunic("sw_r", "sw_w", "trouser", pockets=False)
+for y, c in ((0.88, "sw_w"), (0.95, "sw_g"), (1.02, "sw_w"), (1.22, "sw_w"), (1.30, "sw_g")):
+    rr = 0.236 if y < 1.0 else 0.218
+    frustum(c, T(0, y, 0) @ S(1, 1, ZS), rr, rr - 0.003, 0.03, 10, caps=False)
+for k in range(5):
+    sphere("sw_w", T(-0.12 + k * 0.06, 1.12, 0.18), 0.016, 6, 3)
+for sh, el, hd in ARMS:
+    limb("sw_w", np.array(sh) + (np.array(el) - np.array(sh)) * 0.55, np.array(sh) + (np.array(el) - np.array(sh)) * 0.6, 0.071, 0.071)
+
 # ---------------- HEADGEAR ----------------
 def hair():
     sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 10, 4, hemi=True)
@@ -332,6 +393,33 @@ box("fur", T(0, 1.70, 0.13) @ Rx(-0.25), 0.2, 0.08, 0.04)
 for sx in (+1, -1):
     box("fur", T(0.128 * sx, 1.60, 0.0) @ Rz(0.12 * sx), 0.035, 0.12, 0.13)
 box("fur", T(0, 1.63, -0.12), 0.2, 0.09, 0.035)
+
+# 6) winter-whitewashed Stahlhelm
+group("hat_winterhelm")
+HM2 = T(0, 1.655, 0.0) @ Rx(-0.12)
+sphere("whelm", HM2 @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
+frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
+frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
+box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
+
+# 7) Santa hat
+group("hat_santa")
+hair()
+frustum("furtrim", T(0, 1.665, 0.0) @ S(1, 1, 1.05), 0.128, 0.128, 0.05, 12)
+frustum("santa", T(0, 1.715, -0.01) @ Rx(-0.35), 0.12, 0.03, 0.26, 10)
+sphere("furtrim", T(0, 1.93, -0.12), 0.04, 8, 5)
+
+# 8) wool watch cap
+group("hat_wool")
+frustum("wool", T(0, 1.64, 0.0) @ S(1, 1, 1.06), 0.122, 0.124, 0.09, 12)
+sphere("wool", T(0, 1.73, 0.0) @ S(1, 0.55, 1.06), 0.124, 10, 4, hemi=True)
+frustum("wool", T(0, 1.635, 0.0) @ S(1, 1, 1.06), 0.128, 0.128, 0.035, 12, caps=False)
+
+# 9) black side cap (panzer Schiffchen)
+group("hat_schiff")
+hair()
+frustum("capblack", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
+frustum("panzer_c", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
 def write_glb(path):
     gltf = {"asset": {"version": "2.0", "generator": "doomsday-soldier-script"},
             "scene": 0, "scenes": [{"nodes": [0]}],
