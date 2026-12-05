@@ -174,7 +174,8 @@ for sx in (+1, -1):
     box("eye", HEAD @ T(0.038 * sx, 0.018, 0.098), 0.022, 0.016, 0.01)
     box("skin", HEAD @ T(0.102 * sx, 0.0, 0.0), 0.02, 0.045, 0.035)
 box("skin", HEAD @ T(0, -0.085, 0.045), 0.10, 0.04, 0.10)
-# rifle
+# rifle (Kar98k)
+group("gun_kar")
 BUTT = np.array([-0.20, 1.06, -0.04]); MUZZ = np.array([-0.07, 1.20, 1.03]); D = MUZZ - BUTT
 UPV = (0, 1, 0); U = np.array(UPV, float)
 pt = lambda t, up=0.0, side=0.0: tuple(BUTT + D * t + U * up + np.array([side, 0, 0]))
@@ -192,6 +193,35 @@ for t in (0.55, 0.79):
 beam("leather", pt(0.12, -0.07), pt(0.62, -0.04), 0.006, 0.02, UPV)
 sphere("metal", T(*pt(1.0, 0.055)), 0.008, 4, 3)
 R_HAND = np.array(pt(0.27, -0.01, -0.01)); L_HAND = np.array(pt(0.60, -0.01, 0.0))
+
+# MP40: folding metal stock, receiver tube, straight magazine, short barrel
+group("gun_mp40")
+beam("metal", pt(0.02, 0.0), pt(0.20, 0.03), 0.012, 0.012, UPV)
+beam("metal", pt(0.02, -0.06), pt(0.20, 0.0), 0.012, 0.012, UPV)
+box("metal", frame_to(pt(0.01, -0.07), pt(0.01, 0.01), UPV) @ T(0, 0.5, 0), 0.04, 1, 0.02)
+limb("metal", pt(0.20, 0.03), pt(0.58, 0.03), 0.026, 0.026, 8, up=UPV)
+beam("leather", pt(0.24, 0.0), pt(0.27, -0.12), 0.03, 0.05, UPV)
+beam("metal", pt(0.36, 0.0), pt(0.36, -0.06), 0.032, 0.05, UPV)
+beam("metal", pt(0.37, -0.06), pt(0.39, -0.27), 0.024, 0.032, UPV)
+limb("metal", pt(0.58, 0.03), pt(0.76, 0.03), 0.012, 0.012, 6, up=UPV)
+beam("metal", pt(0.60, 0.0), pt(0.64, 0.0), 0.02, 0.02, UPV)
+sphere("metal", T(*pt(0.55, 0.065)), 0.012, 6, 4)
+
+# StG 44: wooden butt, boxy receiver, curved magazine, ribbed handguard
+group("gun_stg")
+beam("wood", pt(0.00), pt(0.22, 0.02), 0.04, 0.10, UPV)
+box("metal", frame_to(pt(0.00), pt(0.012), UPV) @ T(0, 0.5, 0), 0.042, 1, 0.102)
+beam("metal", pt(0.22, 0.03), pt(0.56, 0.035), 0.05, 0.075, UPV)
+beam("wood", pt(0.25, -0.01), pt(0.28, -0.13), 0.03, 0.05, UPV)
+beam("metal", pt(0.40, -0.01), pt(0.43, -0.13), 0.034, 0.06, UPV)
+beam("metal", pt(0.43, -0.13), pt(0.48, -0.26), 0.032, 0.058, UPV)
+beam("metal", pt(0.56, 0.03), pt(0.74, 0.03), 0.04, 0.05, UPV)
+for t in (0.59, 0.64, 0.69):
+    limb("metal", pt(t, 0.03), pt(t + 0.012, 0.03), 0.03, 0.03, 8, up=UPV)
+limb("metal", pt(0.74, 0.035), pt(0.92, 0.035), 0.011, 0.011, 6, up=UPV)
+beam("metal", pt(0.86, 0.04), pt(0.86, 0.09), 0.012, 0.01, UPV)
+beam("metal", pt(0.30, 0.07), pt(0.34, 0.09), 0.012, 0.03, UPV)
+group("base")
 ARMS = [((-0.235, 1.40, 0.0), (-0.31, 1.17, 0.02), R_HAND), ((0.235, 1.40, 0.0), (0.20, 1.17, 0.30), L_HAND)]
 for sh, el, hd in ARMS:
     sphere("skin", T(*hd) @ S(1.0, 1.0, 0.8), 0.047, 8, 5)

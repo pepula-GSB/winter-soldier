@@ -597,7 +597,7 @@ const ringMap=new Map();
 const TK=Object.keys(TYPES),TI=Object.fromEntries(TK.map((k,i)=>[k,i]));
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const fin=(v,d=0)=>Number.isFinite(v)?v:d;
-function newPlayer(id,name,lk,wep,i=0,role=null){const pl=_np(id,name,lk,wep,i);pl.role=ROLES[role]?role:null;return pl}
+function newPlayer(id,name,lk,wep,i=0,role=null){const pl=_np(id,name,{...cleanLook(lk),gun:GUNS.includes(wep)?wep:'kar'},wep,i);pl.role=ROLES[role]?role:null;return pl}
 function _np(id,name,lk,wep,i=0){const a=i*1.26;return{id,name,look:lk,x:i?Math.sin(a)*1.6:0,z:i?Math.cos(a)*1.6:0,rx:0,rz:0,y:0,vy:0,yaw:0,hp:100,mhp:100,inv:0,
  w:{[WEP[wep]?wep:'kar']:1},p:{},cd:{},dash:0,dashCd:0,dx:0,dz:1,moving:false,buff:0,flameT:0,fla:0,fyaw:0,aim:0,aimT:0,down:false,rev:0,pk:0,ps:0,dashing:false,role:null,eb:false,ult:null,ultCd:0,ultPick:0,trench:0,rb:false,jc:0,jpPrev:false}}
 function reset(){for(const r of rings){r.mode=0;r.m.visible=r.f.visible=false}ringMap.clear();
@@ -611,7 +611,8 @@ const L=(k,p)=>(p&&p.p[k])||0;
 const dmgMul=p=>1+.15*L('dmg',p),cdMul=p=>1/((1+.1*L('rate',p))*(p.buff>0?1.35:1)*(p.trench>0?1.5:1)*(p.rb?1.15:1)),magR=p=>2.2*(1+.6*L('mag',p));
 // sanitizers for anything that came over the network
 const cleanName=n=>(typeof n==='string'?n:'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮]/g,'').trim().slice(0,16)||'Żołnierz';
-const cleanLook=l=>({hat:HATS.some(h=>l&&h[0]===l.hat)?l.hat:'stahlhelm',uni:UNIS.some(u=>l&&u[0]===l.uni)?l.uni:'mantel'});
+const GUNS=['kar','mp40','stg'];
+const cleanLook=l=>({hat:HATS.some(h=>l&&h[0]===l.hat)?l.hat:'stahlhelm',uni:UNIS.some(u=>l&&u[0]===l.uni)?l.uni:'mantel',gun:GUNS.includes(l&&l.gun)?l.gun:'kar'});
 const cleanLv=(o,T,max)=>{const r={};if(o&&typeof o==='object')for(const k in o)if(Object.prototype.hasOwnProperty.call(T,k)){const v=Math.max(1,Math.min(max(k),o[k]|0));r[k]=v}return r};
 const cleanW=o=>cleanLv(o,WEP,()=>5),cleanP=o=>cleanLv(o,PAS,k=>PAS[k].max);
 // ---------- player model ----------
@@ -620,8 +621,8 @@ const UNIS=[['mantel','Płaszcz'],['feldbluse','Feldbluse'],['winter','Kombinezo
 let look={hat:'stahlhelm',uni:'mantel'};try{const l=JSON.parse(localStorage.getItem('frontZimowy.look')||'null');if(l&&HATS.some(h=>h[0]===l.hat)&&UNIS.some(u=>u[0]===l.uni))look=l}catch(e){}
 let nick='';try{nick=cleanName(localStorage.getItem('frontZimowy.nick')||'');if(nick==='Żołnierz'&&!localStorage.getItem('frontZimowy.nick'))nick=''}catch(e){}
 let startWep='kar';
-function lookTo(obj,lk){const on=(n,t)=>n===t||n.startsWith(t+'_');obj.traverse(o=>{if(o.name.startsWith('hat_'))o.visible=on(o.name,'hat_'+lk.hat);else if(o.name.startsWith('uni_'))o.visible=on(o.name,'uni_'+lk.uni)})}
-function applyLook(){if(model)lookTo(model,look)}
+function lookTo(obj,lk){const on=(n,t)=>n===t||n.startsWith(t+'_');obj.traverse(o=>{if(o.name.startsWith('hat_'))o.visible=on(o.name,'hat_'+lk.hat);else if(o.name.startsWith('uni_'))o.visible=on(o.name,'uni_'+lk.uni);else if(o.name.startsWith('gun_'))o.visible=on(o.name,'gun_'+(GUNS.includes(lk.gun)?lk.gun:'kar'))})}
+function applyLook(){look.gun=GUNS.includes(startWep)?startWep:'kar';if(model)lookTo(model,look)}
 function lookUI(){for(const[id,list,key]of[['hatChips',HATS,'hat'],['uniChips',UNIS,'uni']]){const el=$(id);el.innerHTML='';const i=Math.max(0,list.findIndex(x=>x[0]===look[key]));
   const step=d=>{look[key]=list[(i+d+list.length)%list.length][0];try{localStorage.setItem('frontZimowy.look',JSON.stringify(look))}catch(e){}applyLook();lookUI();snd('pick')};
   const prev=document.createElement('button');prev.className='arrow';prev.textContent='◀';prev.setAttribute('aria-label','Poprzedni');prev.onclick=()=>step(-1);
@@ -635,7 +636,7 @@ const ICEM=new THREE.MeshLambertMaterial({color:0xbfe9ff,transparent:true,opacit
 function syncModels(){if(!model)return;const ids=new Set(S.pl.map(p=>p.id));
  for(const[id,o]of models)if(!ids.has(id)){scene.remove(o.m);scene.remove(o.ice);scene.remove(o.sand);scene.remove(o.bub);o.label.remove();models.delete(id)}
  for(const p of S.pl){let o=models.get(p.id);if(!o){const m=model.clone();m.rotation.set(0,0,0);m.position.set(0,0,0);m.visible=true;scene.add(m);const lab=document.createElement('div');lab.className='tag';$('names').append(lab);const ice=new THREE.Mesh(ICEG,ICEM);ice.visible=false;scene.add(ice);const sand=new THREE.Mesh(SANDG,MAT);sand.visible=false;scene.add(sand);const bub=new THREE.Mesh(BUBG,BUBM);bub.visible=false;scene.add(bub);o={m,ice,sand,bub,label:lab,lk:'',rx:p.x,rz:p.z,ry:0};models.set(p.id,o)}
-  const lk=p.look.hat+'|'+p.look.uni;if(o.lk!==lk){lookTo(o.m,p.look);o.lk=lk}}
+  const lk=p.look.hat+'|'+p.look.uni+'|'+p.look.gun;if(o.lk!==lk){lookTo(o.m,p.look);o.lk=lk}}
  model.visible=S.state==='start'}
 new GLTFLoader().load('assets/soldier.glb',g=>{model=g.scene;scene.add(model);applyLook();hModel=model.clone();hModel.rotation.set(0,0,0);hModel.visible=false;scene.add(hModel);$('loadmsg').textContent='';renderStart()},undefined,()=>{$('loadmsg').textContent='Nie udało się wczytać modelu'});
 // ---------- spatial grid ----------
@@ -721,8 +722,8 @@ function kboom(x,z,rad,dmg,src){fx('kboom',r1(x),r1(z),rad);
  if(S.h&&Math.hypot(S.h.x-x,S.h.z-z)<rad+.3)hurtHelper(dmg);around(x,z,e=>{if(e===src)return;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);if(d<rad+e.r)hit(e,dmg*1.6,dx/(d||1)*7,dz/(d||1)*7)},2)}
 // ---------- helper from the bunker (one per squad) ----------
 const HELP={kar:{n:'Strzelec',w:'Kar98k',d:'Celne strzały z dystansu, przebija kilku skrzatów',look:{hat:'m43',uni:'feldbluse'}},
- mp40:{n:'Szturmowiec',w:'MP40',d:'Seria z bliska, kosi roje',look:{hat:'stahlhelm',uni:'winter'}},
- mg42:{n:'Kaemista',w:'MG42',d:'Ogromna szybkostrzelność, zatrzymuje się, żeby strzelać',look:{hat:'pelz',uni:'mantel'}},
+ mp40:{n:'Szturmowiec',w:'MP40',d:'Seria z bliska, kosi roje',look:{hat:'stahlhelm',uni:'winter',gun:'mp40'}},
+ mg42:{n:'Kaemista',w:'MG42',d:'Ogromna szybkostrzelność, zatrzymuje się, żeby strzelać',look:{hat:'pelz',uni:'mantel',gun:'stg'}},
  gren:{n:'Grenadier',w:'Granaty',d:'Rzuca granatami w tłum, odpycha skrzaty',look:{hat:'feldmuetze',uni:'tropen'}}};
 function recruit(k,owner){if(!HELP[k]||S.h||S.tier<3)return;const lv=Math.min(5,3+Math.floor((S.tier-3)/2)),hp=220*Math.pow(1.1,S.tier)*(1+.3*(NP()-1));
  S.h={k,lv,owner,x:BDOOR.x+1,z:BDOOR.z+1,y:0,yaw:0,hp,mhp:hp,inv:0,cd:0,moving:false};const o=S.pl.find(p=>p.id===owner);
@@ -805,7 +806,7 @@ $('bQuit').style.display=window.desktop?'':'none';$('bQuit').onclick=()=>{if(win
 $('bNick').onclick=()=>askNick();
 showPage('main');
 function renderStart(){showBest();$('who').textContent='';if(nick){$('who').append('Grasz jako ');const b=document.createElement('b');b.textContent=nick;$('who').append(b,' ');}
- const c=$('startCards');c.innerHTML='';['kar','mp40','stg'].forEach(k=>c.append(card({n:WEP[k].n,d:WEP[k].d,tag:startWep===k?'Wybrana broń startowa':'Broń startowa',isNew:true,sel:startWep===k,go:()=>{startWep=k;renderStart();snd('pick')}})))}
+ const c=$('startCards');c.innerHTML='';['kar','mp40','stg'].forEach(k=>c.append(card({n:WEP[k].n,d:WEP[k].d,tag:startWep===k?'Wybrana broń startowa':'Broń startowa',isNew:true,sel:startWep===k,go:()=>{startWep=k;applyLook();renderStart();snd('pick')}})))}
 function askNick(){$('ovStart').classList.remove('on');$('ovNick').classList.add('on');const i=$('nickIn');i.value=nick;setTimeout(()=>{try{i.focus();i.select()}catch(e){}},50)}
 $('nickForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('nickIn').value);if(!$('nickIn').value.trim())return;nick=n;try{localStorage.setItem('frontZimowy.nick',nick)}catch(e){}
  $('ovNick').classList.remove('on');$('ovStart').classList.add('on');document.activeElement&&document.activeElement.blur();renderStart();snd('pick')});
