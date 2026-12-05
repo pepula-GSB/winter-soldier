@@ -563,8 +563,17 @@ const SFX_SRC={kar:'data:audio/mpeg;base64,SUQzBAAAAAAAZFRCUE0AAAAFAAADMTQwAFRFT
 const SFXB={},SFXO={},SFXV={};let sfxLoading=false;
 function loadSfx(){if(sfxLoading||!AC)return;sfxLoading=true;for(const k in SFX_SRC)fetch(SFX_SRC[k]).then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>{const d=b.getChannelData(0);let o=0;while(o<d.length&&Math.abs(d[o])<.01)o++;SFXO[k]=Math.max(0,o-20)/b.sampleRate;SFXB[k]=b}).catch(()=>{})}
 // one call = one bullet; delay staggers simultaneous bullets so each is heard
-function playW(k,x,z,vol=1,delay=0){if(muteAll||VOL.sfx<=0||!AC)return;const b=SFXB[k];if(!b)return;const m=me();let g=vol;if(m){const d=Math.hypot(fin(x)-m.x,fin(z)-m.z);if(d>32)return;g*=1/(1+d*d/150)}
- if((SFXV[k]|0)>=10)return;SFXV[k]=(SFXV[k]|0)+1;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=.95+Math.random()*.1;const gn=AC.createGain();gn.gain.value=(k==='kar'?.6:.42)*g;s.connect(gn).connect(SFXG);s.onended=()=>{SFXV[k]=Math.max(0,(SFXV[k]|0)-1)};s.start(AC.currentTime+Math.max(0,Math.min(.3,fin(delay))),SFXO[k]||0)}
+let ECHO=null;
+function echoBus(){if(ECHO||!AC)return ECHO;const inp=AC.createGain(),dl=AC.createDelay(1),fb=AC.createGain(),lp=AC.createBiquadFilter(),dl2=AC.createDelay(1),fb2=AC.createGain();
+ dl.delayTime.value=.23;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1400;dl2.delayTime.value=.37;fb2.gain.value=.25;
+ inp.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(SFXG);inp.connect(dl2);dl2.connect(fb2);fb2.connect(dl2);dl2.connect(lp);ECHO=inp;return ECHO}
+// one call = one bullet; far shots are quieter, muffled and echo
+function playW(k,x,z,vol=1,delay=0){if(muteAll||VOL.sfx<=0||!AC)return;const b=SFXB[k];if(!b)return;const m=me();let g=vol,d=0;if(m){d=Math.hypot(fin(x)-m.x,fin(z)-m.z);if(d>45)return;g*=1/(1+d*d/220)}
+ if((SFXV[k]|0)>=10)return;SFXV[k]=(SFXV[k]|0)+1;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=.95+Math.random()*.1;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=d<3?20000:Math.max(650,16000*Math.pow(.88,d));lp.Q.value=.5;
+ const gn=AC.createGain();gn.gain.value=(k==='kar'?.6:.42)*g;s.connect(lp).connect(gn).connect(SFXG);
+ const wet=Math.min(.8,Math.max(0,(d-4)/22));if(wet>0){const e=echoBus(),eg=AC.createGain();eg.gain.value=(k==='kar'?.6:.42)*vol*wet*.55;lp.connect(eg).connect(e)}
+ s.onended=()=>{SFXV[k]=Math.max(0,(SFXV[k]|0)-1)};s.start(AC.currentTime+Math.max(0,Math.min(.3,fin(delay)))+d/340,SFXO[k]||0)}
 function snd(type){if(muteAll||VOL.sfx<=0)return;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=VOL.sfx;SFXG.connect(AC.destination);loadSfx()}const t=AC.currentTime;
  if(type==='shot'||type==='boom'){if(type==='shot'&&t-lastShot<.05)return;lastShot=t;const len=type==='boom'?.45:.08,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,type==='boom'?2:4);
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=type==='boom'?600:2200;g.gain.value=type==='boom'?.5:.18;s.connect(f).connect(g).connect(SFXG);s.start()}
