@@ -35,6 +35,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 .weps span{background:var(--panel);padding:3px 7px;border-radius:6px;font:500 12px Inter,sans-serif}
 .weps b{color:var(--gold)}
 #hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(200,32,47,.75);opacity:0;transition:opacity .25s}
+.bmark{position:absolute;transform:translate(-50%,-100%);display:none;pointer-events:none;text-align:center;color:#ffc83a;text-shadow:0 2px 4px #000;font:700 15px Oswald,sans-serif;letter-spacing:.06em}
+.bmark small{display:block;font:600 11px Inter,sans-serif;color:#fff;letter-spacing:0}.bmark .arr{display:none;font-size:30px;line-height:1}.bmark.edge{transform:translate(-50%,-50%)}.bmark.edge .arr{display:block}.bmark.edge b{font-size:13px}.bmark.edge small{display:none}
 #names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-100%);font:600 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
 .tag i{display:block;height:4px;margin-top:2px;border-radius:2px;background:rgba(0,0,0,.45);overflow:hidden}.tag i b{display:block;height:100%;background:#7ee08a}
@@ -43,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 #banner{position:absolute;left:0;right:0;top:28%;text-align:center;font:700 clamp(26px,6vw,48px)/1.05 Oswald,sans-serif;color:#fff;text-shadow:0 3px 10px #000;opacity:0;transition:opacity .4s;pointer-events:none;padding:0 12px}
 </style>
 <div id="wrap">
-<div id="hurt"></div><div id="names"></div><div id="banner"></div><div id="downMsg" class="msg">Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.</div><div id="waitMsg" class="msg"></div>
+<div id="hurt"></div><div id="names"></div><div id="bmark" class="bmark"><span class="arr">➤</span><b>POMOCNIK</b><small>bunkier</small></div><div id="banner"></div><div id="downMsg" class="msg">Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.</div><div id="waitMsg" class="msg"></div>
 <div class="hud" id="hud">
  <div class="xp"><i id="xpb"></i></div>
  <div class="row">
@@ -277,6 +279,10 @@ function bunker(){const L=[],G='#8d9096',Dk='#6f7378';
  return mergeGeometries(L)}
 {const b=new THREE.Mesh(bunker(),MAT);b.position.set(BX,0,BZ);scene.add(b);addTree(BX-1.3,BZ,1.9);addTree(BX+1.3,BZ,1.9)}
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,40,16,1,true),new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(BX,20,BZ);beam.visible=false;scene.add(beam);
+const hmark=new THREE.Group();{const gm=new THREE.MeshBasicMaterial({color:0xffc83a,fog:false}),dm=new THREE.MeshBasicMaterial({color:0x8a5a00,fog:false});
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(.42,1.25,.42),gm);bar.position.y=1.05;const dot=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),gm);
+ const bo=new THREE.Mesh(new THREE.BoxGeometry(.5,1.33,.3),dm);bo.position.set(0,1.05,-.08);const bo2=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.3),dm);bo2.position.z=-.08;
+ hmark.add(bar,dot,bo,bo2);hmark.position.set(BX,2.5,BZ);hmark.visible=false;scene.add(hmark)}
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const WR=mulberry32(20261205);
 {const g=tree(),n=170,im=new THREE.InstancedMesh(g,MAT,n),d=new THREE.Object3D();let i=0;
@@ -837,6 +843,13 @@ function draw(dt,t){const m=me(),live=dt>0;
     if(lab.dataset.k!==key){lab.dataset.k=key;lab.className='tag'+(p.down?' down':'');lab.textContent=txt;const i=document.createElement('i'),b=document.createElement('b');b.style.width=pct+'%';i.append(b);lab.append(i)}}}}
  if(hModel){if(S.h){const h=S.h;hModel.visible=true;if(hModel.userData.k!==h.k){lookTo(hModel,HELP[h.k].look);hModel.userData.k=h.k}hModel.position.set(h.x,h.moving?Math.abs(Math.sin(t*12))*.06:0,h.z);let dy=h.yaw-hModel.rotation.y;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;hModel.rotation.y+=dy*Math.min(1,dt*12);hModel.rotation.x=h.moving?.08:0;hModel.scale.setScalar(.96)}else hModel.visible=false}
  beam.visible=S.state!=='start'&&S.tier>=3&&!S.h;beam.material.opacity=.16+.08*Math.sin(t*3);
+ hmark.visible=beam.visible;const bm=$('bmark');
+ if(hmark.visible){hmark.rotation.y=t*2;hmark.position.y=2.5+Math.sin(t*3)*.2;hmark.scale.setScalar(1+.08*Math.sin(t*6));
+  PV.set(BX,4.3,BZ).project(cam);const W=innerWidth,H=innerHeight;let sx=(PV.x+1)/2*W,sy=(1-PV.y)/2*H;const behind=PV.z>1;
+  if(behind){sx=W-sx;sy=H-sy}
+  const BV=new THREE.Vector3(BX,0,BZ).project(cam),bvx=(BV.x+1)/2*W,bvy=(1-BV.y)/2*H;const off=BV.z>1||bvx<0||bvx>W||bvy<0||bvy>H;if(!off&&(behind||sy<70)){sx=bvx}if(!off){sx=Math.max(50,Math.min(W-50,sx));sy=Math.max(70,Math.min(H-20,sy))}bm.style.display='block';bm.classList.toggle('edge',off);
+  if(off){const cx=W/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),k=Math.min((W/2-40)/Math.abs(Math.cos(a)||1e-6),(H/2-70)/Math.abs(Math.sin(a)||1e-6));sx=cx+Math.cos(a)*k;sy=cy+Math.sin(a)*k;bm.querySelector('.arr').style.transform=`rotate(${a}rad)`}
+  bm.style.left=sx+'px';bm.style.top=sy+'px'}else bm.style.display='none';
  const fo=m?models.get(m.id):null,cx=fo?fo.rx:0,cz=fo?fo.rz:0;
  blob.visible=!!m;if(m){blob.position.x=cx;blob.position.z=cz;blob.scale.setScalar(1/(1+m.y*.4))}
  // enemies face the nearest soldier
