@@ -260,6 +260,9 @@ function choco(){const L=[];L.push(P(box(.34,.06,.18),'#4a2a14',Mx([0,0,0])));L.
 function mug(){const L=[];L.push(P(cyl(.12,.11,.22,8),'#c8202f',Mx([0,0,0])));L.push(P(cyl(.1,.1,.02,8),'#6b1a10',Mx([0,.11,0])));L.push(P(box(.05,.12,.04),'#c8202f',Mx([.14,0,0])));return mergeGeometries(L)}
 // ---------- world ----------
 const ground=new THREE.Mesh(new THREE.CircleGeometry(ARENA+30,48),new THREE.MeshLambertMaterial({color:0xf2f5f8}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+// map border: bright red dashed line on the snow
+{const L=[],R=ARENA+.4,N=130;for(let i=0;i<N;i++){const t=(i+.5)/N*Math.PI*2;L.push(P(box(.32,.04,2*Math.PI*R/N*.6),'#e0202a',Mx([Math.cos(t)*R,.03,Math.sin(t)*R],[0,-t,0])))}
+ const m=new THREE.Mesh(mergeGeometries(L),new THREE.MeshBasicMaterial({vertexColors:true,fog:false}));scene.add(m)}
 const BX=0,BZ=-24,BDOOR={x:BX,z:BZ+3.0};
 const TREES=[],TG=new Map(),TC=6;
 function addTree(x,z,r){const t={x,z,r};TREES.push(t);const k=(Math.floor(x/TC)+100)*1000+Math.floor(z/TC)+100;let a=TG.get(k);if(!a)TG.set(k,a=[]);a.push(t)}
