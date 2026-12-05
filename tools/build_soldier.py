@@ -1,0 +1,350 @@
+"""Low-poly WWII-style soldier (no insignia) -> soldier.glb (glTF 2.0, Y-up, meters, faces +Z)."""
+import json, struct, math, sys
+import numpy as np
+
+# ---------- materials ----------
+MATS = {
+    "coat":    ((0x5f, 0x6b, 0x52), 0.0, 0.85),
+    "collar":  ((0x2f, 0x3d, 0x2c), 0.0, 0.85),
+    "trouser": ((0x55, 0x5c, 0x4e), 0.0, 0.85),
+    "helmet":  ((0x4b, 0x52, 0x45), 0.2, 0.6),
+    "boots":   ((0x1b, 0x1b, 0x1b), 0.0, 0.45),
+    "leather": ((0x26, 0x1d, 0x16), 0.0, 0.55),
+    "skin":    ((0xe0, 0xb8, 0x96), 0.0, 0.8),
+    "wood":    ((0x7a, 0x4a, 0x24), 0.0, 0.6),
+    "metal":   ((0x2c, 0x2c, 0x2e), 0.8, 0.4),
+    "button":  ((0x9a, 0x9a, 0x88), 0.7, 0.4),
+    "canister":((0x5a, 0x60, 0x4f), 0.4, 0.55),
+    "canvas":  ((0x8a, 0x80, 0x60), 0.0, 0.9),
+    "goggle":  ((0x3b, 0x2b, 0x1e), 0.0, 0.6),
+    "glass":   ((0x6f, 0xa0, 0xb0), 0.3, 0.1),
+    "eye":     ((0x11, 0x11, 0x11), 0.0, 0.5),
+    "hair":    ((0x3a, 0x2a, 0x1e), 0.0, 0.9),
+    "cap":     ((0x5e, 0x67, 0x58), 0.0, 0.9),
+    "capdark": ((0x2f, 0x3d, 0x2c), 0.0, 0.9),
+    "visor":   ((0x14, 0x14, 0x14), 0.3, 0.3),
+    "cord":    ((0xb8, 0xb8, 0xb0), 0.8, 0.35),
+    "fur":     ((0x6e, 0x63, 0x55), 0.0, 1.0),
+    "furtop":  ((0x5a, 0x50, 0x44), 0.0, 0.9),
+    "bluse":   ((0x6a, 0x72, 0x60), 0.0, 0.85),
+    "bluse_c": ((0x2f, 0x3d, 0x2c), 0.0, 0.85),
+    "bluse_t": ((0x5e, 0x63, 0x58), 0.0, 0.85),
+    "winter":  ((0xe6, 0xe3, 0xda), 0.0, 0.9),
+    "winter_c":((0xc4, 0xc0, 0xb5), 0.0, 0.9),
+    "winter_t":((0xd9, 0xd6, 0xcc), 0.0, 0.9),
+    "tropen":  ((0xa3, 0x92, 0x5f), 0.0, 0.9),
+    "tropen_c":((0x93, 0x83, 0x52), 0.0, 0.9),
+    "tropen_t":((0x9a, 0x8b, 0x5e), 0.0, 0.9),
+}
+tris = {}  # group -> material -> list of (3,3) arrays
+CUR = "base"
+def group(name):
+    global CUR
+    CUR = name
+
+# ---------- transforms ----------
+def T(x, y, z):
+    m = np.eye(4); m[:3, 3] = (x, y, z); return m
+def S(x, y, z):
+    return np.diag([x, y, z, 1.0])
+def Rx(a):
+    c, s = math.cos(a), math.sin(a); m = np.eye(4); m[1:3, 1:3] = [[c, -s], [s, c]]; return m
+def Ry(a):
+    c, s = math.cos(a), math.sin(a); m = np.eye(4); m[0, 0], m[0, 2], m[2, 0], m[2, 2] = c, s, -s, c; return m
+def Rz(a):
+    c, s = math.cos(a), math.sin(a); m = np.eye(4); m[:2, :2] = [[c, -s], [s, c]]; return m
+
+def frame_to(p0, p1, up=(0, 0, 1)):
+    """Matrix mapping local Y axis (0..1) onto segment p0->p1 (length baked in)."""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    d = p1 - p0; L = np.linalg.norm(d); y = d / L
+    u = np.array(up, float)
+    if abs(np.dot(u, y)) > 0.95: u = np.array([1.0, 0, 0])
+    x = np.cross(y, u); x /= np.linalg.norm(x)
+    z = np.cross(x, y)
+    m = np.eye(4); m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = x, y * L, z, p0
+    return m
+
+def emit(mat, faces, M):
+    """faces: list of polygons (lists of xyz, CCW from outside). Fan-triangulate, transform."""
+    for poly in faces:
+        P = np.c_[np.array(poly, float), np.ones(len(poly))] @ M.T
+        P = P[:, :3]
+        for i in range(1, len(P) - 1):
+            tris.setdefault(CUR, {}).setdefault(mat, []).append(np.array([P[0], P[i], P[i + 1]]))
+
+# ---------- primitives (local space) ----------
+def box(mat, M, sx=1, sy=1, sz=1):
+    x, y, z = sx / 2, sy / 2, sz / 2
+    v = [(-x,-y,-z),(x,-y,-z),(x,y,-z),(-x,y,-z),(-x,-y,z),(x,-y,z),(x,y,z),(-x,y,z)]
+    f = [(4,5,6,7),(1,0,3,2),(0,4,7,3),(5,1,2,6),(7,6,2,3),(0,1,5,4)]
+    emit(mat, [[v[i] for i in q] for q in f], M)
+
+def frustum(mat, M, rb, rt, h=1.0, n=8, caps=True, y0=0.0):
+    a = [2 * math.pi * i / n + math.pi / n for i in range(n)]
+    B = [(rb * math.cos(t), y0, rb * math.sin(t)) for t in a]
+    U = [(rt * math.cos(t), y0 + h, rt * math.sin(t)) for t in a]
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        if rt > 1e-6:
+            faces.append([B[i], U[i], U[j], B[j]])
+        else:
+            faces.append([B[i], (0, y0 + h, 0), B[j]])
+    if caps:
+        faces.append(B[:])                      # bottom (CCW seen from below)
+        if rt > 1e-6: faces.append(U[::-1])     # top
+    emit(mat, faces, M)
+
+def sphere(mat, M, r=1.0, n=8, rings=6, hemi=False):
+    top = math.pi / 2
+    bot = 0.0 if hemi else -math.pi / 2
+    lat = [bot + (top - bot) * k / rings for k in range(rings + 1)]
+    lon = [2 * math.pi * i / n for i in range(n)]
+    P = lambda la, lo: (r * math.cos(la) * math.cos(lo), r * math.sin(la), r * math.cos(la) * math.sin(lo))
+    faces = []
+    for k in range(rings):
+        for i in range(n):
+            j = (i + 1) % n
+            a, b = P(lat[k], lon[i]), P(lat[k], lon[j])
+            c, d = P(lat[k + 1], lon[j]), P(lat[k + 1], lon[i])
+            if k == rings - 1:
+                faces.append([a, d, b])
+            elif k == 0 and not hemi:
+                faces.append([a, d, c])
+            else:
+                faces.append([a, d, c, b])
+    if hemi:
+        faces.append([P(0, lo) for lo in lon])
+    emit(mat, faces, M)
+
+def limb(mat, p0, p1, r0, r1=None, n=8, up=(0, 0, 1)):
+    frustum(mat, frame_to(p0, p1, up) @ S(1, 1, 1), r0, r1 if r1 is not None else r0, 1.0, n)
+
+def beam(mat, p0, p1, w, d, up=(0, 0, 1)):
+    """Box along segment p0->p1 with cross-section w (local x) by d (local z)."""
+    F = frame_to(p0, p1, up)
+    # unit-length along Y in F; build box occupying y in [0,1]
+    L = 1.0
+    M = F @ T(0, 0.5, 0)
+    # scale x/z in world units: F's x,z columns are unit, y column has length
+    box(mat, M, w, L, d)
+
+def lerp(a, b, t): return tuple(np.array(a) + (np.array(b) - np.array(a)) * t)
+
+
+# ======================================================================
+# Character faces +Z, ~1.8 m, origin at feet. Parts are grouped into nodes:
+#   base, uni_<name> (uniform incl. sleeves/trousers), hat_<name>
+ZS = 0.78
+HEAD = T(0, 1.635, 0.015)
+
+# ---------------- BASE ----------------
+group("base")
+for sx in (+1, -1):
+    x = 0.095 * sx
+    frustum("boots", T(x, 0.0, 0.0), 0.072, 0.068, 0.40, 8)
+    box("boots", T(x, 0.04, 0.06), 0.11, 0.08, 0.24)
+    box("boots", T(x, 0.012, 0.165), 0.10, 0.024, 0.05)
+# belt, pouches, Y-straps
+frustum("leather", T(0, 0.97, 0) @ S(1, 1, ZS), 0.212, 0.212, 0.055, 10, caps=False)
+box("metal", T(0, 0.997, 0.168), 0.06, 0.045, 0.01)
+for sx in (+1, -1):
+    for k in range(3):
+        box("leather", T(sx * (0.075 + k * 0.042), 0.985, 0.165 - k * 0.012) @ Ry(-0.25 * sx * k), 0.038, 0.07, 0.04)
+    beam("leather", (0.10 * sx, 1.00, 0.165), (0.12 * sx, 1.43, 0.11), 0.03, 0.012)
+    beam("leather", (0.12 * sx, 1.43, 0.11), (0.12 * sx, 1.47, -0.05), 0.03, 0.012, up=(0, 1, 0))
+    beam("leather", (0.12 * sx, 1.47, -0.05), (0.04 * sx, 1.15, -0.165), 0.03, 0.012)
+# kit
+box("canvas", T(-0.20, 0.86, -0.06) @ Ry(0.3), 0.06, 0.17, 0.22)
+sphere("canister", T(-0.21, 0.83, -0.16) @ S(0.75, 1.2, 1.0), 0.06, 8, 5)
+frustum("leather", T(-0.21, 0.88, -0.16), 0.025, 0.025, 0.03, 6)
+CM = T(0.10, 0.70, -0.21) @ Rz(0.18)
+frustum("canister", CM, 0.052, 0.052, 0.30, 10)
+for k in range(4):
+    frustum("canister", CM @ T(0, 0.05 + k * 0.065, 0), 0.058, 0.058, 0.018, 10)
+frustum("canister", CM @ T(0, 0.30, 0), 0.056, 0.03, 0.025, 10)
+box("leather", T(0.19, 0.83, -0.10) @ Ry(-0.4), 0.03, 0.20, 0.14)
+beam("wood", (0.19, 0.93, -0.10), (0.19, 1.08, -0.11), 0.025, 0.025)
+# neck + head
+frustum("skin", T(0, 1.46, 0.0), 0.052, 0.05, 0.10, 8)
+sphere("skin", HEAD @ S(0.95, 1.08, 1.0), 0.105, 10, 7)
+box("skin", HEAD @ T(0, -0.005, 0.105) @ Rx(-0.2), 0.03, 0.05, 0.03)
+for sx in (+1, -1):
+    box("eye", HEAD @ T(0.038 * sx, 0.018, 0.098), 0.022, 0.016, 0.01)
+    box("skin", HEAD @ T(0.102 * sx, 0.0, 0.0), 0.02, 0.045, 0.035)
+box("skin", HEAD @ T(0, -0.085, 0.045), 0.10, 0.04, 0.10)
+# rifle
+BUTT = np.array([-0.20, 1.06, -0.04]); MUZZ = np.array([-0.07, 1.20, 1.03]); D = MUZZ - BUTT
+UPV = (0, 1, 0); U = np.array(UPV, float)
+pt = lambda t, up=0.0, side=0.0: tuple(BUTT + D * t + U * up + np.array([side, 0, 0]))
+beam("wood", pt(0.00), pt(0.22), 0.045, 0.12, UPV)
+beam("wood", pt(0.22), pt(0.32, 0.01), 0.040, 0.06, UPV)
+beam("wood", pt(0.32, 0.01), pt(0.80, 0.015), 0.042, 0.055, UPV)
+box("metal", frame_to(pt(0.00), pt(0.012), UPV) @ T(0, 0.5, 0), 0.047, 1, 0.122)
+limb("metal", pt(0.30, 0.045), pt(1.0, 0.03), 0.013, 0.011, 6, up=UPV)
+limb("metal", pt(0.30, 0.045), pt(0.42, 0.045), 0.02, 0.02, 6, up=UPV)
+beam("metal", pt(0.37, 0.05), pt(0.37, 0.04, 0.06), 0.012, 0.012, UPV)
+sphere("metal", T(*pt(0.37, 0.04, 0.065)), 0.013, 6, 4)
+beam("metal", pt(0.30, -0.035), pt(0.36, -0.035), 0.01, 0.025, UPV)
+for t in (0.55, 0.79):
+    limb("metal", pt(t, 0.01), pt(t + 0.02, 0.01), 0.032, 0.032, 8, up=UPV)
+beam("leather", pt(0.12, -0.07), pt(0.62, -0.04), 0.006, 0.02, UPV)
+sphere("metal", T(*pt(1.0, 0.055)), 0.008, 4, 3)
+R_HAND = np.array(pt(0.27, -0.01, -0.01)); L_HAND = np.array(pt(0.60, -0.01, 0.0))
+ARMS = [((-0.235, 1.40, 0.0), (-0.31, 1.17, 0.02), R_HAND), ((0.235, 1.40, 0.0), (0.20, 1.17, 0.30), L_HAND)]
+for sh, el, hd in ARMS:
+    sphere("skin", T(*hd) @ S(1.0, 1.0, 0.8), 0.047, 8, 5)
+
+# ---------------- UNIFORMS ----------------
+def sleeves(cloth, cuff):
+    for sh, el, hd in ARMS:
+        sphere(cloth, T(*sh), 0.075, 8, 5)
+        limb(cloth, sh, el, 0.068, 0.06)
+        sphere(cloth, T(*el), 0.06, 8, 4)
+        wr = np.array(hd) + (np.array(el) - np.array(hd)) * 0.18
+        limb(cloth, el, wr, 0.06, 0.056)
+        limb(cuff, wr, np.array(hd) + (np.array(el) - np.array(hd)) * 0.12, 0.062, 0.062)
+
+def upper(cloth, collar):
+    frustum(cloth, T(0, 1.00, 0) @ S(1, 1, ZS), 0.205, 0.215, 0.36, 10, caps=False)
+    frustum(cloth, T(0, 1.36, 0) @ S(1, 1, ZS), 0.215, 0.11, 0.11, 10)
+    for sx in (+1, -1):
+        box(cloth, T(0.15 * sx, 1.455, 0) @ Rz(-0.35 * sx), 0.12, 0.018, 0.06)
+    frustum(collar, T(0, 1.44, 0) @ S(1, 1, 0.85), 0.11, 0.085, 0.08, 10)
+
+# 1) greatcoat (Mantel)
+group("uni_mantel")
+frustum("coat", T(0, 0.43, 0) @ S(1, 1, ZS), 0.265, 0.205, 0.57, 10)
+upper("coat", "collar")
+box("collar", T(0, 0.70, 0.205), 0.012, 0.55, 0.012)
+for i in range(6):
+    for sx in (+1, -1):
+        sphere("button", T(0.055 * sx, 1.02 + i * 0.065, 0.172), 0.011, 6, 3)
+for sx in (+1, -1):
+    frustum("trouser", T(0.095 * sx, 0.40, 0.0), 0.075, 0.085, 0.10, 8)
+sleeves("coat", "collar")
+
+# 2-4) field tunic style (Feldbluse / winter suit / tropical)
+def tunic(cloth, collar, trous, hood=False, pockets=True):
+    frustum(cloth, T(0, 0.80, 0) @ S(1, 1, ZS), 0.235, 0.205, 0.20, 10)
+    upper(cloth, collar)
+    for i in range(5):
+        sphere("button", T(0, 0.86 + i * 0.11, 0.175), 0.011, 6, 3)
+    if pockets:
+        for sx in (+1, -1):
+            box(cloth, T(0.095 * sx, 1.24, 0.163) @ Rx(-0.08), 0.085, 0.09, 0.02)
+            box(collar, T(0.095 * sx, 1.285, 0.172) @ Rx(-0.08), 0.09, 0.025, 0.02)
+            box(cloth, T(0.12 * sx, 0.88, 0.185) @ Ry(0.25 * sx), 0.10, 0.11, 0.02)
+    for sx in (+1, -1):
+        frustum(trous, T(0.095 * sx, 0.38, 0.0), 0.078, 0.1, 0.46, 8)
+    box(trous, T(0, 0.80, 0), 0.25, 0.1, 0.16)
+    if hood:
+        sphere(cloth, T(0, 1.47, -0.12) @ S(1.1, 0.7, 0.8), 0.11, 8, 4)
+    sleeves(cloth, collar)
+
+group("uni_feldbluse"); tunic("bluse", "bluse_c", "bluse_t")
+group("uni_winter");    tunic("winter", "winter_c", "winter_t", hood=True)
+group("uni_tropen");    tunic("tropen", "tropen_c", "tropen_t")
+
+# ---------------- HEADGEAR ----------------
+def hair():
+    sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 10, 4, hemi=True)
+
+# 1) Stahlhelm with goggles
+group("hat_stahlhelm")
+box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
+for sx in (+1, -1):
+    beam("leather", (0.10 * sx, 1.655, 0.02), (0.055 * sx, 1.585, 0.10), 0.01, 0.006)
+HM = T(0, 1.655, 0.0) @ Rx(-0.12)
+sphere("helmet", HM @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
+frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
+frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
+for sx in (+1, -1):
+    G = HM @ T(0.045 * sx, 0.05, 0.135) @ Rx(math.pi / 2 - 0.35)
+    frustum("goggle", G, 0.032, 0.03, 0.022, 10)
+    frustum("glass", G @ T(0, 0.022, 0), 0.026, 0.026, 0.004, 10)
+box("goggle", HM @ T(0, 0.05, 0.150) @ Rx(-0.35), 0.03, 0.012, 0.01)
+frustum("goggle", HM @ T(0, 0.035, 0) @ S(1.0, 1.0, 1.08), 0.14, 0.14, 0.018, 12, caps=False)
+
+# 2) Feldmütze (side cap)
+group("hat_feldmuetze")
+hair()
+frustum("cap", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
+frustum("capdark", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
+sphere("button", T(0.0, 1.725, 0.125), 0.01, 6, 3)
+
+# 3) Einheitsfeldmütze M43 (field cap with short visor)
+group("hat_m43")
+hair()
+frustum("cap", T(0, 1.68, 0.0) @ S(1, 1, 1.1), 0.118, 0.13, 0.10, 12)
+frustum("capdark", T(0, 1.675, 0.0) @ S(1, 1, 1.1), 0.121, 0.121, 0.04, 12, caps=False)
+box("cap", T(0, 1.69, 0.155) @ Rx(0.18), 0.17, 0.012, 0.075)
+for sx in (+1, -1):
+    sphere("button", T(0.025 * sx, 1.705, 0.13), 0.009, 6, 3)
+
+# 4) Schirmmütze (peaked cap)
+group("hat_schirm")
+hair()
+frustum("capdark", T(0, 1.68, 0.0) @ S(1, 1, 1.08), 0.116, 0.118, 0.05, 12)
+frustum("cap", T(0, 1.725, 0.0) @ Rx(-0.14) @ S(1, 1, 1.1), 0.118, 0.158, 0.05, 12)
+frustum("cap", T(0, 1.773, 0.005) @ Rx(-0.14) @ S(1, 1, 1.1), 0.158, 0.15, 0.012, 12)
+frustum("visor", T(0, 1.672, 0.10) @ Rx(0.38) @ S(1, 1, 0.62), 0.115, 0.115, 0.01, 12)
+box("cord", T(0, 1.712, 0.128), 0.17, 0.008, 0.008)
+for sx in (+1, -1):
+    sphere("cord", T(0.085 * sx, 1.712, 0.11), 0.008, 6, 3)
+
+# 5) Pelzmütze (winter fur cap with ear flaps)
+group("hat_pelz")
+frustum("fur", T(0, 1.665, 0.0) @ S(1, 1, 1.05), 0.135, 0.13, 0.11, 10)
+sphere("furtop", T(0, 1.77, 0.0) @ S(1, 0.45, 1.05), 0.128, 10, 3, hemi=True)
+box("fur", T(0, 1.70, 0.13) @ Rx(-0.25), 0.2, 0.08, 0.04)
+for sx in (+1, -1):
+    box("fur", T(0.128 * sx, 1.60, 0.0) @ Rz(0.12 * sx), 0.035, 0.12, 0.13)
+box("fur", T(0, 1.63, -0.12), 0.2, 0.09, 0.035)
+def write_glb(path):
+    gltf = {"asset": {"version": "2.0", "generator": "doomsday-soldier-script"},
+            "scene": 0, "scenes": [{"nodes": [0]}],
+            "nodes": [{"name": "Soldier", "children": []}],
+            "meshes": [], "materials": [], "accessors": [], "bufferViews": [], "buffers": []}
+    blob = bytearray(); total = 0; matidx = {}
+    for name, (rgb, metal, rough) in MATS.items():
+        srgb = [c / 255 for c in rgb]
+        lin = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in srgb]
+        matidx[name] = len(gltf["materials"])
+        gltf["materials"].append({"name": name, "pbrMetallicRoughness": {
+            "baseColorFactor": lin + [1.0], "metallicFactor": metal, "roughnessFactor": rough}})
+    for g, mats in tris.items():
+        mesh = {"name": "m_" + g, "primitives": []}
+        for name, lst in mats.items():
+            A = np.array(lst, dtype=np.float32)
+            N = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
+            N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+            pos = A.reshape(-1, 3); nrm = np.repeat(N, 3, axis=0).astype(np.float32)
+            total += len(A)
+            prim = {"attributes": {}, "material": matidx[name], "mode": 4}
+            for attr, arr in (("POSITION", pos), ("NORMAL", nrm)):
+                off = len(blob); blob += arr.tobytes()
+                while len(blob) % 4: blob += b"\0"
+                gltf["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, "target": 34962})
+                acc = {"bufferView": len(gltf["bufferViews"]) - 1, "componentType": 5126, "count": len(arr), "type": "VEC3"}
+                if attr == "POSITION":
+                    acc["min"] = arr.min(0).tolist(); acc["max"] = arr.max(0).tolist()
+                gltf["accessors"].append(acc)
+                prim["attributes"][attr] = len(gltf["accessors"]) - 1
+            mesh["primitives"].append(prim)
+        gltf["meshes"].append(mesh)
+        gltf["nodes"].append({"name": g, "mesh": len(gltf["meshes"]) - 1})
+        gltf["nodes"][0]["children"].append(len(gltf["nodes"]) - 1)
+    gltf["buffers"].append({"byteLength": len(blob)})
+    js = json.dumps(gltf, separators=(",", ":")).encode()
+    while len(js) % 4: js += b" "
+    out = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob))
+    out += struct.pack("<II", len(js), 0x4E4F534A) + js
+    out += struct.pack("<II", len(blob), 0x004E4942) + bytes(blob)
+    open(path, "wb").write(out)
+    return total
+
+if __name__ == "__main__":
+    n = write_glb(sys.argv[1] if len(sys.argv) > 1 else "soldier.glb")
+    print("triangles:", n, "groups:", {g: sum(len(v) for v in m.values()) for g, m in tris.items()})
