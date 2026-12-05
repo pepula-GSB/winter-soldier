@@ -247,7 +247,7 @@ const I18N_EN={
 'Radiooperator':'Radio operator','Gdy jesteś do 6 m od kolegi, oboje strzelacie o 15% szybciej':'Within 6 m of a comrade, you both fire 15% faster',
 'Inżynier':'Engineer','Rozstawia osłonę: ty i koledzy do 5 m od ciebie dostajecie o 15% mniej obrażeń':'Sets up cover: you and comrades within 5 m take 15% less damage',
 // looks
-'Żołnierz':'Soldier','Płaszcz':'Greatcoat','Kombinezon zimowy':'Winter suit','Mundur tropikalny':'Tropical uniform','Biały Stahlhelm':'White Stahlhelm','Wełniana czapka':'Wool cap','Czarna furażerka':'Black side cap','Czapka Mikołaja':'Santa hat','Czarna kurtka pancerniaka':'Black tanker jacket','Bluza maskująca':'Camouflage smock','Parka':'Parka','Sweter świąteczny':'Christmas sweater','Poprzedni':'Previous','Następny':'Next',
+'Żołnierz':'Soldier','Płaszcz':'Greatcoat','Kombinezon zimowy':'Winter suit','Mundur tropikalny':'Tropical uniform','Biały Stahlhelm':'White Stahlhelm','Wełniana czapka':'Wool cap','Czarna furażerka':'Black side cap','Czarna kurtka pancerniaka':'Black tanker jacket','Bluza maskująca':'Camouflage smock','Parka':'Parka','Poprzedni':'Previous','Następny':'Next',
 // helpers
 'Strzelec':'Rifleman','Szturmowiec':'Stormtrooper','Kaemista':'Machine gunner','Grenadier':'Grenadier',
 'Celne strzały z dystansu, przebija kilku skrzatów':'Accurate long-range shots, pierces several gnomes','Seria z bliska, kosi roje':'Close-range bursts, mows down swarms',
@@ -616,8 +616,8 @@ const cleanLook=l=>({hat:HATS.some(h=>l&&h[0]===l.hat)?l.hat:'stahlhelm',uni:UNI
 const cleanLv=(o,T,max)=>{const r={};if(o&&typeof o==='object')for(const k in o)if(Object.prototype.hasOwnProperty.call(T,k)){const v=Math.max(1,Math.min(max(k),o[k]|0));r[k]=v}return r};
 const cleanW=o=>cleanLv(o,WEP,()=>5),cleanP=o=>cleanLv(o,PAS,k=>PAS[k].max);
 // ---------- player model ----------
-const HATS=[['stahlhelm','Stahlhelm'],['feldmuetze','Feldmütze'],['m43','Feldmütze M43'],['schirm','Schirmmütze'],['pelz','Pelzmütze'],['winterhelm','Biały Stahlhelm'],['wool','Wełniana czapka'],['schiff','Czarna furażerka'],['santa','Czapka Mikołaja']];
-const UNIS=[['mantel','Płaszcz'],['feldbluse','Feldbluse'],['winter','Kombinezon zimowy'],['tropen','Mundur tropikalny'],['panzer','Czarna kurtka pancerniaka'],['tarn','Bluza maskująca'],['parka','Parka'],['sweter','Sweter świąteczny']];
+const HATS=[['stahlhelm','Stahlhelm'],['feldmuetze','Feldmütze'],['m43','Feldmütze M43'],['schirm','Schirmmütze'],['pelz','Pelzmütze'],['winterhelm','Biały Stahlhelm'],['wool','Wełniana czapka'],['schiff','Czarna furażerka']];
+const UNIS=[['mantel','Płaszcz'],['feldbluse','Feldbluse'],['winter','Kombinezon zimowy'],['tropen','Mundur tropikalny'],['panzer','Czarna kurtka pancerniaka'],['tarn','Bluza maskująca'],['parka','Parka']];
 let look={hat:'stahlhelm',uni:'mantel'};try{const l=JSON.parse(localStorage.getItem('frontZimowy.look')||'null');if(l&&HATS.some(h=>h[0]===l.hat)&&UNIS.some(u=>u[0]===l.uni))look=l}catch(e){}
 let nick='';try{nick=cleanName(localStorage.getItem('frontZimowy.nick')||'');if(nick==='Żołnierz'&&!localStorage.getItem('frontZimowy.nick'))nick=''}catch(e){}
 let startWep='kar';

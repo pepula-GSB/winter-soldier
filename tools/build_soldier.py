@@ -327,17 +327,6 @@ sphere("parka", T(0, 1.47, -0.12) @ S(1.15, 0.72, 0.85), 0.115, 8, 4)
 frustum("furtrim", T(0, 1.42, -0.03) @ Rx(-1.2) @ S(1.25, 1, 0.9), 0.12, 0.12, 0.04, 10, caps=False)
 sleeves("parka", "furtrim")
 
-# 8) Christmas sweater
-group("uni_sweter")
-tunic("sw_r", "sw_w", "trouser", pockets=False)
-for y, c in ((0.88, "sw_w"), (0.95, "sw_g"), (1.02, "sw_w"), (1.22, "sw_w"), (1.30, "sw_g")):
-    rr = 0.236 if y < 1.0 else 0.218
-    frustum(c, T(0, y, 0) @ S(1, 1, ZS), rr, rr - 0.003, 0.03, 10, caps=False)
-for k in range(5):
-    sphere("sw_w", T(-0.12 + k * 0.06, 1.12, 0.18), 0.016, 6, 3)
-for sh, el, hd in ARMS:
-    limb("sw_w", np.array(sh) + (np.array(el) - np.array(sh)) * 0.55, np.array(sh) + (np.array(el) - np.array(sh)) * 0.6, 0.071, 0.071)
-
 # ---------------- HEADGEAR ----------------
 def hair():
     sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 10, 4, hemi=True)
@@ -401,13 +390,6 @@ sphere("whelm", HM2 @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
 frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
 frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
 box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
-
-# 7) Santa hat
-group("hat_santa")
-hair()
-frustum("furtrim", T(0, 1.665, 0.0) @ S(1, 1, 1.05), 0.128, 0.128, 0.05, 12)
-frustum("santa", T(0, 1.715, -0.01) @ Rx(-0.35), 0.12, 0.03, 0.26, 10)
-sphere("furtrim", T(0, 1.93, -0.12), 0.04, 8, 5)
 
 # 8) wool watch cap
 group("hat_wool")
