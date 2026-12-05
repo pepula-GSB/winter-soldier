@@ -36,6 +36,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 .weps b{color:var(--gold)}
 #hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(200,32,47,.75);opacity:0;transition:opacity .25s}
 .bmark{position:absolute;transform:translate(-50%,-100%);display:none;pointer-events:none;text-align:center;color:#ffc83a;text-shadow:0 2px 4px #000;font:700 15px Oswald,sans-serif;letter-spacing:.06em}
+.emark{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-50%);text-align:center;color:#ff4b3e;text-shadow:0 2px 4px #000;font:700 13px Oswald,sans-serif;letter-spacing:.06em}
+.emark .arr{display:block;font-size:34px;line-height:1}
+.ulti{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;display:none;cursor:pointer;background:rgba(20,22,26,.78);border:3px solid #ffc83a;box-shadow:0 0 14px rgba(255,200,58,.55);touch-action:none;-webkit-tap-highlight-color:transparent}
+.ulti svg{position:absolute;inset:9px;width:38px;height:38px}
+.ulti .cdw{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.ulti .sec{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 22px Oswald,sans-serif;color:#fff;text-shadow:0 2px 3px #000;pointer-events:none}
+.ulti .key{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:6px;background:#ffc83a;color:#1a1a1a;font:700 13px Oswald,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #000}
+.ulti .nm{position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;font:700 12px Oswald,sans-serif;color:#ffc83a;text-shadow:0 1px 3px #000,0 0 6px #000;letter-spacing:.05em}
+.ulti.cool{border-color:#6b6f78;box-shadow:none}.ulti.cool svg{opacity:.45}.ulti.cool .nm{color:#fff}
+@media (pointer:coarse){.ulti{left:auto;right:max(22px,env(safe-area-inset-right));bottom:max(96px,calc(env(safe-area-inset-bottom) + 96px));transform:none}.ulti .nm{display:none}}
+.ulti.ready{animation:upulse 1.2s ease-in-out infinite}@keyframes upulse{50%{box-shadow:0 0 26px rgba(255,200,58,.95)}}
 .bmark small{display:block;font:600 11px Inter,sans-serif;color:#fff;letter-spacing:0}.bmark .arr{display:none;font-size:30px;line-height:1}.bmark.edge{transform:translate(-50%,-50%)}.bmark.edge .arr{display:block}.bmark.edge b{font-size:13px}.bmark.edge small{display:none}
 #names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-100%);font:600 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
@@ -45,7 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 #banner{position:absolute;left:0;right:0;top:28%;text-align:center;font:700 clamp(26px,6vw,48px)/1.05 Oswald,sans-serif;color:#fff;text-shadow:0 3px 10px #000;opacity:0;transition:opacity .4s;pointer-events:none;padding:0 12px}
 </style>
 <div id="wrap">
-<div id="hurt"></div><div id="names"></div><div id="bmark" class="bmark"><span class="arr">➤</span><b>POMOCNIK</b><small>bunkier</small></div><div id="banner"></div><div id="downMsg" class="msg">Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.</div><div id="waitMsg" class="msg"></div>
+<div id="hurt"></div><div id="names"></div><div id="bmark" class="bmark"><span class="arr">➤</span><b>POMOCNIK</b><small>bunkier</small></div><div id="emark" class="emark"><span class="arr">➤</span><b>BOSS</b></div><div id="ulti" class="ulti"><svg viewBox="0 0 40 40"></svg><div class="cdw"></div><div class="sec"></div><div class="key">Q</div><div class="nm"></div></div><div id="banner"></div><div id="downMsg" class="msg">Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.</div><div id="waitMsg" class="msg"></div>
 <div class="hud" id="hud">
  <div class="xp"><i id="xpb"></i></div>
  <div class="row">
@@ -366,6 +377,11 @@ const PAS={
 const MAXW=4,MAXP=5;
 const ULT={stuka:{n:'Nalot Stukasów',d:'Po chwili 8 wybuchów w linii przed tobą',cd:60},trench:{n:'Okop',d:'4 s w okopie: nie ruszasz się, −50% obrażeń, +50% szybkostrzelności',cd:45},
  flare:{n:'Flara',d:'Spowalnia skrzaty w promieniu 12 m o 60% na 4 s',cd:40},whistle:{n:'Gwizdek sierżanta',d:'Odrzuca, rani i na chwilę ogłusza wszystko w promieniu 6 m',cd:30}};
+const UICON={
+ stuka:'<g fill="#ffc83a"><path d="M20 6 L23 20 L20 34 L17 20Z"/><path d="M4 14 L12 19 L20 17 L28 19 L36 14 L37 17 L28 23 L20 21 L12 23 L3 17Z"/><path d="M15 31 L20 29 L25 31 L24 33 L20 32 L16 33Z"/></g><g stroke="#ff6a3a" stroke-width="2" stroke-linecap="round"><path d="M14 36 L12 39"/><path d="M26 36 L28 39"/></g>',
+ trench:'<g fill="#ffc83a"><rect x="18" y="3" width="4" height="20" rx="1"/><path d="M14 3 h12 v3 h-12z"/><path d="M13 22 h14 l-1 9 q-6 6 -12 0z"/></g><g fill="#c9a36a" stroke="#1a1a1a" stroke-width=".8"><ellipse cx="9" cy="35" rx="6" ry="3"/><ellipse cx="20" cy="36" rx="6" ry="3"/><ellipse cx="31" cy="35" rx="6" ry="3"/></g>',
+ flare:'<g fill="#ffc83a"><circle cx="20" cy="13" r="5"/></g><g stroke="#ffc83a" stroke-width="2.4" stroke-linecap="round"><path d="M20 2v3"/><path d="M20 21v3"/><path d="M9 13h3"/><path d="M28 13h3"/><path d="M12 5l2 2"/><path d="M26 19l2 2"/><path d="M28 5l-2 2"/><path d="M12 21l2-2"/></g><path d="M20 24 Q17 31 21 38" stroke="#ff6a3a" stroke-width="2.4" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/>',
+ whistle:'<g fill="#ffc83a"><path d="M6 18 h16 a9 9 0 1 1 -9 9 h-7z"/><rect x="6" y="14" width="6" height="5" rx="1"/></g><circle cx="22" cy="27" r="3.4" fill="#1a1a1a"/><g stroke="#ffc83a" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M30 10 q3 3 0 6"/><path d="M33 6 q6 6 0 14"/></g>'};
 const ROLES={medic:{n:'Sanitariusz',d:'Podnosisz rannych 2× szybciej i leczysz kolegów obok siebie (2 HP/s, 4 m)'},
  radio:{n:'Radiooperator',d:'Gdy jesteś do 6 m od kolegi, oboje strzelacie o 15% szybciej'},
  eng:{n:'Inżynier',d:'Rozstawia osłonę: ty i koledzy do 5 m od ciebie dostajecie o 15% mniej obrażeń'}};
@@ -556,7 +572,7 @@ addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=e.clien
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;$('joy').style.display='none'};
 addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
 let jumpQ=false,dashQ=false;
-$('bJump').addEventListener('pointerdown',e=>{e.stopPropagation();jumpQ=true});$('bUlt').addEventListener('pointerdown',e=>{e.stopPropagation();ultKey()});$('bDash').addEventListener('pointerdown',e=>{e.stopPropagation();dashQ=true});
+$('bJump').addEventListener('pointerdown',e=>{e.stopPropagation();jumpQ=true});$('bUlt').addEventListener('pointerdown',e=>{e.stopPropagation();ultKey()});$('ulti').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ultKey()});$('bDash').addEventListener('pointerdown',e=>{e.stopPropagation();dashQ=true});
 const touchDev=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 $('bPause').onclick=()=>pause(true);$('bSnd').onclick=()=>$('sndPanel').classList.toggle('on');
 for(const el of document.querySelectorAll('[data-vol]'))el.addEventListener('input',()=>{VOL[el.dataset.vol]=el.value/100;applyVol();if(el.dataset.vol==='sfx')snd('pick')});applyVol(false);$('bResume').onclick=()=>pause(false);
@@ -850,6 +866,12 @@ function draw(dt,t){const m=me(),live=dt>0;
   const BV=new THREE.Vector3(BX,0,BZ).project(cam),bvx=(BV.x+1)/2*W,bvy=(1-BV.y)/2*H;const off=BV.z>1||bvx<0||bvx>W||bvy<0||bvy>H;if(!off&&(behind||sy<70)){sx=bvx}if(!off){sx=Math.max(50,Math.min(W-50,sx));sy=Math.max(70,Math.min(H-20,sy))}bm.style.display='block';bm.classList.toggle('edge',off);
   if(off){const cx=W/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),k=Math.min((W/2-40)/Math.abs(Math.cos(a)||1e-6),(H/2-70)/Math.abs(Math.sin(a)||1e-6));sx=cx+Math.cos(a)*k;sy=cy+Math.sin(a)*k;bm.querySelector('.arr').style.transform=`rotate(${a}rad)`}
   bm.style.left=sx+'px';bm.style.top=sy+'px'}else bm.style.display='none';
+ {const em=$('emark'),bo=S.state==='play'||S.state==='level'?S.en.find(e=>(e.type==='boss'||e.type==='santa')&&e.hp>0):null;let show=false;
+  if(bo){const W=innerWidth,H=innerHeight;PV.set(bo.x,1.5,bo.z).project(cam);let sx=(PV.x+1)/2*W,sy=(1-PV.y)/2*H;if(PV.z>1){sx=W-sx;sy=H-sy}
+   if(PV.z>1||sx<0||sx>W||sy<0||sy>H){show=true;const cx=W/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),k=Math.min((W/2-44)/Math.abs(Math.cos(a)||1e-6),(H/2-80)/Math.abs(Math.sin(a)||1e-6));
+    em.style.left=Math.max(40,Math.min(W-40,cx+Math.cos(a)*k))+'px';em.style.top=Math.max(160,Math.min(H-100,cy+Math.sin(a)*k))+'px';em.querySelector('.arr').style.transform=`rotate(${a}rad)`;const nm=bo.type==='santa'?'MIKOŁAJ':'KRÓL';if(em.dataset.n!==nm){em.dataset.n=nm;em.querySelector('b').textContent=nm}
+    em.style.opacity=.88+.12*Math.sin(t*8)}}
+  em.style.display=show?'block':'none'}
  const fo=m?models.get(m.id):null,cx=fo?fo.rx:0,cz=fo?fo.rz:0;
  blob.visible=!!m;if(m){blob.position.x=cx;blob.position.z=cz;blob.scale.setScalar(1/(1+m.y*.4))}
  // enemies face the nearest soldier
@@ -882,7 +904,10 @@ function draw(dt,t){const m=me(),live=dt>0;
  $('downMsg').style.display=m&&m.down&&S.state!=='end'?'block':'none';
  hudT-=dt||.016;if(hudT<=0&&S.state!=='start'&&m){hudT=.1;$('xpb').style.width=(S.xp/S.need*100).toFixed(1)+'%';$('hpb').style.width=(m.hp/m.mhp*100).toFixed(1)+'%';$('hpt').textContent=`${Math.ceil(m.hp)} / ${m.mhp}`;
   $('time').textContent=fmt(S.t);$('bEnter').style.display=S.state==='play'&&nearDoor()&&!bunkerOpen?'block':'none';const hh=$('hhp');if(S.h){hh.style.display='block';$('hname').textContent=`${HELP[S.h.k].n} · ${HELP[S.h.k].w}`;$('hhpb').style.width=(S.h.hp/S.h.mhp*100).toFixed(1)+'%'}else hh.style.display='none';
-  $('ultInfo').textContent=m.ult?`Q · ${ULT[m.ult].n}: ${m.ultCd>0?'za '+Math.ceil(m.ultCd)+' s':'GOTOWE'}`:'';$('ultInfo').style.color=m.ult&&m.ultCd<=0?'var(--gold)':'#fff';const bu=$('bUlt');bu.style.display=m.ult&&touchDev?'block':'none';bu.textContent=m.ultCd>0?Math.ceil(m.ultCd)+'':'ULT';
+  const ui=$('ulti');if(m.ult){ui.style.display='block';if(ui.dataset.k!==m.ult){ui.dataset.k=m.ult;ui.querySelector('svg').innerHTML=UICON[m.ult]||'';ui.querySelector('.nm').textContent=ULT[m.ult].n.toUpperCase()}
+  const cd=Math.max(0,m.ultCd),fr=Math.min(1,cd/ULT[m.ult].cd);ui.classList.toggle('cool',cd>0);ui.classList.toggle('ready',cd<=0);ui.querySelector('.key').style.display=touchDev?'none':'flex';
+  ui.querySelector('.cdw').style.background=cd>0?`conic-gradient(rgba(0,0,0,.62) ${fr*360}deg,transparent 0)`:'none';ui.querySelector('.sec').textContent=cd>0?Math.ceil(cd):''}else ui.style.display='none';
+  $('ultInfo').textContent='';const bu=$('bUlt');bu.style.display='none';bu.textContent=m.ultCd>0?Math.ceil(m.ultCd)+'':'ULT';
   $('hpt').textContent=`${Math.ceil(m.hp)} / ${m.mhp}`+(m.eb?' · osłona −15%':'')+(m.role&&NP()>1?` · ${ROLES[m.role].n}`:'');
   $('buff').textContent=m.frz>0?'ZAMROŻONY!':m.trench>0?`OKOP ${Math.ceil(m.trench)} s`:m.buff>0?`Panzerschokolade ${Math.ceil(m.buff)} s · szybciej biegasz i strzelasz`:'';$('score').textContent=Math.floor(S.score).toLocaleString('pl-PL');$('tier').textContent=`Trudność ${S.tier+1}`;$('lvl').textContent=`Poziom ${S.lvl}`;$('kills').textContent=`${S.kills} skrzatów`+(NP()>1?` · ${NP()} graczy`:'');
   const bw=$('bossw');if(S.bh>=0){bw.style.display='block';$('bossName').textContent=S.bn||'Król Skrzatów';$('bossb').style.width=S.bh+'%'}else bw.style.display='none';wepUI()}
