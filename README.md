@@ -10,6 +10,7 @@ Przeglądarkowa gra w stylu survivor (Megabonk / Vampire Survivors) w 3D. Żołn
 
 - **Ruch:** WASD lub strzałki · na telefonie lewy kciuk (joystick)
 - **Skok:** Spacja · przycisk SKOK
+- **Ultimate:** Q · przycisk ULT
 - **Ślizg:** Shift · przycisk ŚLIZG
 - **Bunkier:** E przy drzwiach · przycisk „Wejdź do bunkra”
 - **Pauza:** P lub Esc (tylko solo)
@@ -30,8 +31,10 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 ## Zawartość
 
 - **Wygląd postaci:** 5 nakryć głowy (Stahlhelm, Feldmütze, Feldmütze M43, Schirmmütze, Pelzmütze) i 4 mundury (płaszcz, Feldbluse, kombinezon zimowy, mundur tropikalny). Bez insygniów.
-- **Bronie** (wybierane przy awansach, max 4): Kar98k, MP40, MG42 (strzela tylko gdy stoisz), granaty z okręgiem zasięgu i odrzutem, Panzerschreck (rakieta), miotacz ognia.
-- **Wyposażenie** (max 4): amunicja, przeładowanie, buty, płaszcz, magnes na pierniki, grzaniec, hełm z podszewką.
+- **Bronie** (wybierane przy awansach, max 4): Kar98k, MP40, MG42 (strzela tylko gdy stoisz), granaty (+1 granat na 3. i 5. poziomie), Panzerschreck (rakieta), miotacz ognia, bagnet (cięcie dookoła z odrzutem), miny (zostawiane za sobą), snajperka (czerwony pocisk przez całą mapę w skrzaty specjalne: zielarz, mroźny, kamikaze, z prezentami, Krampus).
+- **Wyposażenie** (max 5): amunicja, przeładowanie, buty, płaszcz, magnes na pierniki, grzaniec, hełm z podszewką, zapalające pociski, rykoszet, oko strzelca (krytyki), racja żywnościowa (leczenie za zabójstwa), lżejszy plecak (szybszy ślizg, podwójny skok), szczęściarz.
+- **Ultimate:** gdy dwie umiejętności (bronie lub wyposażenie) dojdą do 5. poziomu, wybierasz jedno: Nalot Stukasów, Okop, Flara albo Gwizdek sierżanta. Odpalasz klawiszem **Q** albo przyciskiem ULT.
+- **Specjalizacje oddziałowe** (tylko multi, wybierane w lobby): Sanitariusz (szybsze podnoszenie, leczenie kolegów obok), Radiooperator (+15% szybkostrzelności przy koledze), Tarczownik (co 10 s tarcza dla kolegów w pobliżu).
 - **Znajdźki:** pierniki (doświadczenie), kubek grzańca (leczenie), Panzerschokolade (+30% ruchu i +35% ataku przez 20 s).
 - **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (boss co 3 minuty). Co piąty boss to Święty Mikołaj, który rzuca wielkimi prezentami. Rzadko: mroźny skrzat (po naładowaniu niebieskiego koła zamraża graczy w zasięgu na 1 s; skok go unika) i zielarz z latarnią (trzyma dystans i co 3 s leczy skrzaty wokół o 25%, bossów o 3%).
 - **Krampus** (tylko w grze wieloosobowej, rzadko): wychodzi z lasu, porywa jednego gracza do kosza i porzuca go daleko od oddziału. Zestrzelcie go, zanim ucieknie, a porwany wróci od razu.
