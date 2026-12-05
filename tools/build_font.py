@@ -46,9 +46,9 @@ def mk_k():
     pen=TTGlyphPen(None)
     def bar(x1,y1,x2,y2,w):
         cx,cy=(x1+x2)/2,(y1+y2)/2;L=math.hypot(x2-x1,y2-y1);a=math.atan2(y2-y1,x2-x1);rect(pen,cx,cy,L,w,a)
-    bar(370,560,830,1080,KW);bar(460,610,860,40,KW*1.15)
-    draw(pen,'l',70,0)
-    g=pen.glyph();G['k']=g;H['k']=(max(H['k'][0],910),H['l'][1]+70)
+    bar(410,560,870,1080,KW);bar(500,610,900,40,KW*1.15)
+    draw(pen,'l',110,0)
+    g=pen.glyph();G['k']=g;H['k']=(max(H['k'][0],935),H['l'][1]+110)
 KW=150
 mk_k()
 for l in t['GSUB'].table.LookupList.Lookup:
