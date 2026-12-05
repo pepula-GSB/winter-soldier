@@ -112,6 +112,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 .lob{list-style:none;padding:0;margin:12px auto;max-width:420px;text-align:left;display:grid;gap:6px}
 .lob li{background:#1b2631;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px}
 .lob li small{color:#aab6c0}
+.lob li.rdy{box-shadow:inset 4px 0 0 #7ee08a}.lob li.wait{box-shadow:inset 4px 0 0 #e8b923}.st{font-weight:600}.st.ok{color:#7ee08a}.st.no{color:#e8b923}
+#bGo:disabled{opacity:.45;cursor:not-allowed}#bReady.on{background:#2e7d43}
 .linkb{background:none;border:0;color:var(--gold);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
 .ov#ovStart{place-items:start center;padding-top:max(36vh,230px);background:linear-gradient(rgba(12,18,24,0) 0,rgba(12,18,24,0) 30vh,rgba(12,18,24,.9) max(44vh,280px))}
 .look{display:grid;gap:10px;margin:10px auto 4px;max-width:460px}
@@ -165,7 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 </div></div>
 <div class="ov" id="ovLobby"><div class="box"><h2 id="lobTitle">Pokój</h2><p>Kod pokoju – podaj go kolegom:</p><div class="bigcode" id="lobCode">····</div>
  <button class="linkb" id="bCopy">Kopiuj kod</button><ul class="lob" id="lobList"></ul><h2 style="font-size:22px;margin-top:10px">Twoja specjalizacja oddziałowa</h2><div class="cards" id="roleCards"></div><p id="lobInfo"></p><p id="lobErr" class="err"></p>
- <button class="btn" id="bGo">Start</button> <button class="btn alt" id="bLobLeave">Wyjdź</button></div></div>
+ <button class="btn" id="bReady">Jestem gotowy</button><button class="btn" id="bGo">Start</button> <button class="btn alt" id="bLobLeave">Wyjdź</button></div></div>
 <div class="ov" id="ovLevel"><div class="box"><h2 id="lvTitle">Awans!</h2><p>Wybierz ulepszenie (klawisze 1–3)</p><div class="cards" id="lvCards"></div></div></div>
 <div class="ov" id="ovBunker"><div class="box"><h2>Bunkier</h2><p id="bunkTxt"></p><div class="cards" id="bunkCards"></div><button class="btn" id="bLeave">Wyjdź z bunkra</button></div></div>
 <div class="ov" id="ovPause"><div class="box"><h2>Pauza</h2><div id="pauseW" class="weps" style="position:static;display:flex;justify-content:center;max-width:none"></div><button class="btn" id="bResume">Wracam na front</button><div id="dkPause"></div></div></div>
@@ -642,10 +644,12 @@ function leaveNet(){try{NET.peer&&NET.peer.destroy()}catch(e){}NET.mode='solo';N
 function sendHost(m){try{if(NET.conn&&NET.conn.open)NET.conn.send(m)}catch(e){}}
 function broadcast(m){for(const c of NET.conns.values())try{if(c.open)c.send(m)}catch(e){}}
 function renderLobby(){$('lobCode').textContent=NET.code||'····';const ul=$('lobList');ul.innerHTML='';
- NET.lobby.forEach((l,i)=>{const li=document.createElement('li');const n=document.createElement('span');n.textContent=(i===0?'★ ':'')+l.name+(l.id===ME?' (ty)':'');const s=document.createElement('small');s.textContent=(WEP[l.wep]?WEP[l.wep].n:'')+' · '+(ROLES[l.role]?ROLES[l.role].n:'');li.append(n,s);ul.append(li)});
+ NET.lobby.forEach((l,i)=>{const li=document.createElement('li');li.className=i===0||l.ready?'rdy':'wait';const n=document.createElement('span');n.textContent=(i===0?'★ ':'')+l.name+(l.id===ME?' (ty)':'');const st=document.createElement('span');st.className='st '+(i===0||l.ready?'ok':'no');st.textContent=i===0?'założyciel':l.ready?'✓ gotowy':'czeka…';n.append(' ',st);const s=document.createElement('small');s.textContent=(WEP[l.wep]?WEP[l.wep].n:'')+' · '+(ROLES[l.role]?ROLES[l.role].n:'');li.append(n,s);ul.append(li)});
  const me_=NET.lobby.find(l=>l.id===ME);myRole=me_&&ROLES[me_.role]?me_.role:myRole;const rc=$('roleCards');rc.innerHTML='';for(const k in ROLES)rc.append(card({n:ROLES[k].n,d:ROLES[k].d,tag:myRole===k?'Twoja specjalizacja':'Specjalizacja oddziałowa',sel:myRole===k,go:()=>setRole(k)}));
- const host=NET.mode==='host';$('bGo').style.display=host?'inline-block':'none';$('lobTitle').textContent=host?'Twój pokój':'Pokój';
- $('lobInfo').textContent=host?`Graczy: ${NET.lobby.length} / 5. Kliknij Start, gdy wszyscy dołączą.`:`Graczy: ${NET.lobby.length} / 5. Czekamy, aż założyciel kliknie Start.`}
+ const host=NET.mode==='host';$('bGo').style.display=host?'inline-block':'none';$('bReady').style.display=host?'none':'inline-block';
+ const waiting=NET.lobby.slice(1).filter(l=>!l.ready).map(l=>l.name);$('bGo').disabled=waiting.length>0;$('bGo').textContent=waiting.length?`Czekam na gotowość (${waiting.length})`:'Start';
+ const mine=NET.lobby.find(l=>l.id===ME);const rd=!!(mine&&mine.ready);$('bReady').classList.toggle('on',rd);$('bReady').textContent=rd?'✓ Gotowy (kliknij, by cofnąć)':'Jestem gotowy';$('lobTitle').textContent=host?'Twój pokój':'Pokój';
+ $('lobInfo').textContent=host?(waiting.length?`Graczy: ${NET.lobby.length} / 5. Czekamy, aż wszyscy klikną „Jestem gotowy”: ${waiting.join(', ')}.`:`Graczy: ${NET.lobby.length} / 5. Wszyscy gotowi – możesz startować.`):(rd?`Graczy: ${NET.lobby.length} / 5. Czekamy na pozostałych i na start założyciela.`:`Graczy: ${NET.lobby.length} / 5. Wybierz specjalizację i kliknij „Jestem gotowy”.`)}
 let myRole='medic';try{const r=localStorage.getItem('frontZimowy.role');if(r==='shield')myRole='eng';else if(ROLES[r])myRole=r}catch(e){}
 function setRole(k){if(!ROLES[k])return;myRole=k;try{localStorage.setItem('frontZimowy.role',k)}catch(e){}snd('pick');if(NET.mode==='host'){NET.lobby[0].role=k;broadcast({t:'lobby',pl:NET.lobby,code:NET.code});renderLobby()}else{sendHost({t:'role',k});const l=NET.lobby.find(q=>q.id===ME);if(l)l.role=k;renderLobby()}}
 function openLobby(){$('ovStart').classList.remove('on');$('ovLobby').classList.add('on');netErr('');renderLobby()}
@@ -653,7 +657,7 @@ $('bCopy').onclick=()=>{try{navigator.clipboard.writeText(NET.code).then(()=>ban
 $('bLobLeave').onclick=()=>{leaveNet();$('ovStart').classList.add('on');renderStart()};
 function hostRoom(){if(!model)return;if(typeof Peer==='undefined'){netErr('Gra wieloosobowa jest niedostępna (brak biblioteki sieciowej).');return}
  leaveNet();NET.mode='host';ME='host';NET.code=Array.from({length:4},()=>CODE_CH[(Math.random()*CODE_CH.length)|0]).join('');
- NET.lobby=[{id:'host',name:nick||'Żołnierz',look,wep:startWep,role:myRole}];netErr('Łączenie z serwerem pokoi…');
+ NET.lobby=[{id:'host',name:nick||'Żołnierz',look,wep:startWep,role:myRole,ready:true}];netErr('Łączenie z serwerem pokoi…');
  const peer=new Peer(peerId(NET.code));NET.peer=peer;
  peer.on('open',()=>{netErr('');openLobby()});
  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){hostRoom();return}netErr('Nie udało się założyć pokoju. Sprawdź internet i spróbuj ponownie.')});
@@ -665,17 +669,19 @@ function dropPlayer(id){if(!NET.conns.has(id)&&!NET.lobby.some(l=>l.id===id))ret
 function onHostData(conn,d){if(!d||typeof d!=='object')return;const id=conn.peer;
  if(d.t==='hello'){if(NET.started){try{conn.send({t:'deny',why:'Gra w tym pokoju już trwa.'})}catch(e){}setTimeout(()=>conn.close(),300);return}
   if(NET.lobby.length>=5&&!NET.lobby.some(l=>l.id===id)){try{conn.send({t:'deny',why:'Pokój jest pełny (max 5 graczy).'})}catch(e){}setTimeout(()=>conn.close(),300);return}
-  NET.conns.set(id,conn);NET.lobby=NET.lobby.filter(l=>l.id!==id);NET.lobby.push({id,name:cleanName(d.name),look:cleanLook(d.look),wep:WEP[d.wep]?d.wep:'kar',role:ROLES[d.role]?d.role:'medic'});
+  NET.conns.set(id,conn);NET.lobby=NET.lobby.filter(l=>l.id!==id);NET.lobby.push({id,name:cleanName(d.name),look:cleanLook(d.look),wep:WEP[d.wep]?d.wep:'kar',role:ROLES[d.role]?d.role:'medic',ready:false});
   broadcast({t:'lobby',pl:NET.lobby,code:NET.code});renderLobby();snd('pick');return}
  if(!NET.conns.has(id))return;
  const p=S.pl.find(q=>q.id===id);
  if(d.t==='in'&&p&&NET.started){if(!p.down&&!p.carried&&!(p.frz>0)&&(d.tp|0)===(p.tp|0)){p.x=Math.max(-ARENA,Math.min(ARENA,fin(+d.x,p.x)));p.z=Math.max(-ARENA,Math.min(ARENA,fin(+d.z,p.z)));p.y=Math.max(0,Math.min(3,fin(+d.y)));p.yaw=fin(+d.yw);p.moving=!!d.mv;p.dashing=!!d.ds;p.dx=fin(+d.dx);p.dz=fin(+d.dz,1)}}
  else if(d.t==='pick'&&p)applyPick(p,d.kind,d.k);
  else if(d.t==='ult'&&p)useUlt(p);
+ else if(d.t==='ready'&&!NET.started){const l=NET.lobby.find(q=>q.id===id);if(l){l.ready=!!d.v;broadcast({t:'lobby',pl:NET.lobby,code:NET.code});renderLobby();snd('pick')}}
  else if(d.t==='role'&&!NET.started){const l=NET.lobby.find(q=>q.id===id);if(l&&ROLES[d.k]){l.role=d.k;broadcast({t:'lobby',pl:NET.lobby,code:NET.code});renderLobby()}}
  else if(d.t==='recruit'&&p&&!p.down&&Math.hypot(p.x-BDOOR.x,p.z-BDOOR.z)<3)recruit(d.k,id)}
-function startHostGame(){if(NET.mode!=='host'||NET.started)return;NET.started=true;reset();S.pl=NET.lobby.map((l,i)=>newPlayer(l.id,l.name,l.look,l.wep,i,l.role));S.state='play';broadcast({t:'go'});sendSnap();beginPlay()}
+function startHostGame(){if(NET.mode!=='host'||NET.started||NET.lobby.slice(1).some(l=>!l.ready))return;NET.started=true;reset();S.pl=NET.lobby.map((l,i)=>newPlayer(l.id,l.name,l.look,l.wep,i,l.role));S.state='play';broadcast({t:'go'});sendSnap();beginPlay()}
 $('bGo').onclick=startHostGame;
+$('bReady').onclick=()=>{const m=NET.lobby.find(l=>l.id===ME);if(!m||NET.mode!=='client')return;m.ready=!m.ready;sendHost({t:'ready',v:m.ready});renderLobby();snd('pick')};
 function joinRoom(code){if(!model)return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){netErr('Kod pokoju ma 4 znaki.');return}
  if(typeof Peer==='undefined'){netErr('Gra wieloosobowa jest niedostępna (brak biblioteki sieciowej).');return}
  leaveNet();NET.mode='client';NET.code=code;netErr('Łączenie…');const peer=new Peer();NET.peer=peer;let ok=false;
@@ -687,7 +693,7 @@ function joinRoom(code){if(!model)return;code=String(code||'').toUpperCase().rep
   conn.on('close',()=>{if(NET.peer!==peer)return;if(S.state!=='start'&&S.state!=='end'){showEnd();banner('Połączenie z założycielem pokoju przerwane')}else fail('Rozłączono z pokojem.')})});
  peer.on('error',e=>fail(e&&e.type==='peer-unavailable'?'Nie ma pokoju o tym kodzie.':'Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.'))}
 function onClientData(d){if(!d||typeof d!=='object')return;
- if(d.t==='lobby'&&Array.isArray(d.pl)){NET.lobby=d.pl.slice(0,5).map(l=>({id:String(l.id),name:cleanName(l.name),look:cleanLook(l.look),wep:WEP[l.wep]?l.wep:'kar',role:ROLES[l.role]?l.role:'medic'}));if(!$('ovLobby').classList.contains('on')&&!NET.started)openLobby();renderLobby()}
+ if(d.t==='lobby'&&Array.isArray(d.pl)){NET.lobby=d.pl.slice(0,5).map(l=>({id:String(l.id),name:cleanName(l.name),look:cleanLook(l.look),wep:WEP[l.wep]?l.wep:'kar',role:ROLES[l.role]?l.role:'medic',ready:!!l.ready}));if(!$('ovLobby').classList.contains('on')&&!NET.started)openLobby();renderLobby()}
  else if(d.t==='deny'){const why=String(d.why||'Nie można dołączyć.').slice(0,100);leaveNet();$('ovStart').classList.add('on');netErr(why)}
  else if(d.t==='go'){NET.started=true;reset();S.state='play';beginPlay()}
  else if(d.t==='st'&&NET.started)applySnap(d)}
