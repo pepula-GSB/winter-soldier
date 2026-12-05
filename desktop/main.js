@@ -8,7 +8,7 @@ const GAME_DIR = path.join(__dirname, 'game');
 
 // Serve the game from app://game/... so ES modules, fetch() and localStorage behave like on a website.
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
 // Keep nick, look and scores from the app's old name (Front Zimowy) after the rename.

@@ -301,8 +301,11 @@ function emit(x,y,z,n,cols,spd=4,life=.8,up=3){for(let i=0;i<n&&parts.length<PN;
 // ---------- audio ----------
 let AC=null,SFXG=null,muteAll=false,lastShot=0;
 const VOL={mus:.6,sfx:.8};try{const v=JSON.parse(localStorage.getItem('frontZimowy.vol')||'null');if(v){VOL.mus=Math.min(1,Math.max(0,+v.mus||0));VOL.sfx=Math.min(1,Math.max(0,+v.sfx||0))}}catch(e){}
-const music=new Audio('assets/music.mp3');music.loop=true;music.preload='auto';music.volume=VOL.mus;let musicOn=false;
-function startMusic(){musicOn=true;if(VOL.mus>0&&music.paused)music.play().catch(()=>{})}
+const music=new Audio();music.loop=true;music.preload='auto';music.volume=VOL.mus;let musicOn=false;
+// local files are loaded into memory first: some players (the Windows app) cannot stream audio from the game's own files
+{const src='assets/music.mp3';if(src.startsWith('data:'))music.src=src;else fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{music.src=URL.createObjectURL(b);if(musicOn&&VOL.mus>0)music.play().catch(()=>{})}).catch(()=>{music.src=src})}
+addEventListener('pointerdown',()=>{if(musicOn&&VOL.mus>0&&music.paused&&music.src&&!document.hidden)music.play().catch(()=>{})});
+function startMusic(){musicOn=true;if(VOL.mus>0&&music.paused&&music.src)music.play().catch(()=>{})}
 function applyVol(save=true){music.volume=VOL.mus;if(SFXG)SFXG.gain.value=VOL.sfx;if(VOL.mus<=0)music.pause();else if(musicOn)startMusic();
  for(const el of document.querySelectorAll('[data-vol]')){const k=el.dataset.vol;if(+el.value!==Math.round(VOL[k]*100))el.value=Math.round(VOL[k]*100);const o=el.parentElement.querySelector('output');if(o)o.textContent=Math.round(VOL[k]*100)+'%'}
  if(save)try{localStorage.setItem('frontZimowy.vol',JSON.stringify(VOL))}catch(e){}}
