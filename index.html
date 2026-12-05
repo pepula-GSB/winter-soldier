@@ -69,6 +69,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 <div class="touch" id="touch"><button id="bUlt" style="display:none;border-color:var(--gold)">ULT</button><button id="bDash">ŚLIZG</button><button id="bJump">SKOK</button></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="pausebtn" id="bPause" aria-label="Pauza">II</button>
+<button class="pausebtn" id="bSnd" aria-label="Dźwięk">♪</button>
+<div class="sndp" id="sndPanel"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
 <button id="bEnter" class="enter">Wejdź do bunkra (E)</button>
 <div class="hhp" id="hhp"><span id="hname"></span><div class="bar"><i id="hhpb" style="background:#5b8f3a"></i></div></div>
 
@@ -110,6 +112,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 .look{display:grid;gap:10px;margin:10px auto 4px;max-width:460px}
 .lrow{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;text-align:left}
 .lrow>span{font:600 14px Oswald,sans-serif;color:#d5dde4}
+.lrow.vol{grid-template-columns:5.5em minmax(0,1fr) 3.2em}.lrow.vol input{width:100%;accent-color:#e8b923;height:32px}.lrow.vol output{font:600 14px Inter,sans-serif;color:#d5dde4;text-align:right}
+.sndp{position:absolute;right:62px;top:calc(max(8px,env(safe-area-inset-top)) + 134px);width:min(80vw,300px);background:var(--panel);border-radius:12px;padding:10px 12px;display:none;z-index:4}.sndp.on{display:grid;gap:6px}
 .chips{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px}
 .arrow{height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#1b2631;color:#fff;font-size:18px;cursor:pointer}
 .arrow:hover,.arrow:focus-visible{border-color:var(--gold);outline:none}.arrow:active{background:var(--red)}
@@ -130,6 +134,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
  <p id="loadmsg" style="color:var(--gold)">Ładowanie modelu…</p>
  <h2 style="margin-top:12px">Wygląd żołnierza</h2>
  <div class="look"><div class="lrow"><span>Czapka</span><div class="chips" id="hatChips"></div></div><div class="lrow"><span>Mundur</span><div class="chips" id="uniChips"></div></div></div>
+ <h2 style="margin-top:12px">Dźwięk</h2>
+ <div class="look"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
  <h2 style="margin-top:14px">Wybierz pierwszą broń</h2>
  <div class="cards" id="startCards"></div>
  <div class="modes"><button class="btn" id="bSolo">Graj solo</button><button class="btn alt" id="bHost">Załóż pokój</button>
@@ -293,11 +299,18 @@ const FIRE=[new THREE.Color('#ffb347'),new THREE.Color('#ff6a2b')],SMOKE=new THR
 const CONF=['#c8202f','#2e7d43','#e8b923','#ffffff','#f4f1ea'].map(c=>new THREE.Color(c));
 function emit(x,y,z,n,cols,spd=4,life=.8,up=3){for(let i=0;i<n&&parts.length<PN;i++){const c=cols[(Math.random()*cols.length)|0];parts.push({x,y,z,vx:(Math.random()-.5)*spd,vy:Math.random()*up+1,vz:(Math.random()-.5)*spd,l:life*(.6+Math.random()*.6),c})}}
 // ---------- audio ----------
-let AC=null,muteAll=false,lastShot=0;
-function snd(type){if(muteAll)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+let AC=null,SFXG=null,muteAll=false,lastShot=0;
+const VOL={mus:.6,sfx:.8};try{const v=JSON.parse(localStorage.getItem('frontZimowy.vol')||'null');if(v){VOL.mus=Math.min(1,Math.max(0,+v.mus||0));VOL.sfx=Math.min(1,Math.max(0,+v.sfx||0))}}catch(e){}
+const music=new Audio('assets/music.mp3');music.loop=true;music.preload='auto';music.volume=VOL.mus;let musicOn=false;
+function startMusic(){musicOn=true;if(VOL.mus>0&&music.paused)music.play().catch(()=>{})}
+function applyVol(save=true){music.volume=VOL.mus;if(SFXG)SFXG.gain.value=VOL.sfx;if(VOL.mus<=0)music.pause();else if(musicOn)startMusic();
+ for(const el of document.querySelectorAll('[data-vol]')){const k=el.dataset.vol;if(+el.value!==Math.round(VOL[k]*100))el.value=Math.round(VOL[k]*100);const o=el.parentElement.querySelector('output');if(o)o.textContent=Math.round(VOL[k]*100)+'%'}
+ if(save)try{localStorage.setItem('frontZimowy.vol',JSON.stringify(VOL))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(musicOn&&VOL.mus>0)music.play().catch(()=>{})});
+function snd(type){if(muteAll||VOL.sfx<=0)return;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=VOL.sfx;SFXG.connect(AC.destination)}const t=AC.currentTime;
  if(type==='shot'||type==='boom'){if(type==='shot'&&t-lastShot<.05)return;lastShot=t;const len=type==='boom'?.45:.08,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,type==='boom'?2:4);
-  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=type==='boom'?600:2200;g.gain.value=type==='boom'?.5:.18;s.connect(f).connect(g).connect(AC.destination);s.start()}
- else{const o=AC.createOscillator(),g=AC.createGain();o.type='square';const f=type==='lvl'?[523,659,784]:[880];o.frequency.setValueAtTime(f[0],t);f.forEach((v,i)=>o.frequency.setValueAtTime(v,t+i*.08));g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+f.length*.08+.1);o.connect(g).connect(AC.destination);o.start();o.stop(t+f.length*.08+.12)}}catch(e){}}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=type==='boom'?600:2200;g.gain.value=type==='boom'?.5:.18;s.connect(f).connect(g).connect(SFXG);s.start()}
+ else{const o=AC.createOscillator(),g=AC.createGain();o.type='square';const f=type==='lvl'?[523,659,784]:[880];o.frequency.setValueAtTime(f[0],t);f.forEach((v,i)=>o.frequency.setValueAtTime(v,t+i*.08));g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+f.length*.08+.1);o.connect(g).connect(SFXG);o.start();o.stop(t+f.length*.08+.12)}}catch(e){}}
 // ---------- weapons & passives ----------
 const WEP={
  kar:{n:'Kar98k',d:'Precyzyjny strzał w najbliższego, przebija kilku skrzatów',cd:[1.05,.95,.85,.75,.62],dmg:[36,44,54,64,80],pierce:[2,3,3,4,5],shots:[1,1,2,2,3],rng:24},
@@ -509,7 +522,8 @@ addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
 let jumpQ=false,dashQ=false;
 $('bJump').addEventListener('pointerdown',e=>{e.stopPropagation();jumpQ=true});$('bUlt').addEventListener('pointerdown',e=>{e.stopPropagation();ultKey()});$('bDash').addEventListener('pointerdown',e=>{e.stopPropagation();dashQ=true});
 const touchDev=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-$('bPause').onclick=()=>pause(true);$('bResume').onclick=()=>pause(false);
+$('bPause').onclick=()=>pause(true);$('bSnd').onclick=()=>$('sndPanel').classList.toggle('on');
+for(const el of document.querySelectorAll('[data-vol]'))el.addEventListener('input',()=>{VOL[el.dataset.vol]=el.value/100;applyVol();if(el.dataset.vol==='sfx')snd('pick')});applyVol(false);$('bResume').onclick=()=>pause(false);
 addEventListener('blur',()=>{if(S.state==='play'&&NET.mode==='solo')pause(true);for(const k in K)K[k]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.state==='play'&&NET.mode==='solo')pause(true)});
 // own movement: simulated on this machine for responsiveness (host trusts its squad's positions)
@@ -544,7 +558,7 @@ function openBunker(){bunkerOpen=true;if(NET.mode==='solo')S.state='bunker';cons
 function closeBunker(){bunkerOpen=false;$('ovBunker').classList.remove('on');if(S.state==='bunker')S.state='play';const m=me();if(m)m.z=Math.max(m.z,BDOOR.z+.6);clk.getDelta();document.activeElement&&document.activeElement.blur()}
 $('bEnter').onclick=()=>{if(S.state==='play'&&nearDoor())openBunker()};$('bLeave').onclick=closeBunker;
 function beginPlay(){document.activeElement&&document.activeElement.blur();['ovStart','ovEnd','ovLobby','ovNick'].forEach(i=>$(i).classList.remove('on'));
- $('hud').style.display='block';$('weps').style.display='flex';$('bPause').style.display=NET.mode==='solo'?'block':'none';if(touchDev)$('touch').style.display='flex';snd('pick');syncModels();wepUI();banner(NP()>1?`Oddział ${NP()} żołnierzy. Trzymajcie linię!`:'Trzymaj linię!')}
+ $('hud').style.display='block';$('weps').style.display='flex';$('bPause').style.display=NET.mode==='solo'?'block':'none';$('bSnd').style.display='block';$('bSnd').style.right=NET.mode==='solo'?'62px':'10px';$('sndPanel').style.right=NET.mode==='solo'?'62px':'10px';if(touchDev)$('touch').style.display='flex';snd('pick');syncModels();wepUI();banner(NP()>1?`Oddział ${NP()} żołnierzy. Trzymajcie linię!`:'Trzymaj linię!')}
 function startSolo(){if(!model)return;leaveNet();reset();S.pl=[newPlayer('me',nick||'Żołnierz',look,startWep)];ME='me';S.state='play';beginPlay()}
 function options(p){if(p.ultPick)return Object.keys(ULT).map(k=>({n:ULT[k].n,d:ULT[k].d,tag:`Ultimate · odnowienie ${ULT[k].cd} s · klawisz Q`,isNew:true,go:()=>pick('u',k)}));const o=[],nw=Object.keys(p.w).length,np=Object.keys(p.p).length;
  for(const k in WEP){const l=p.w[k]||0;if(l>=5||(!l&&nw>=MAXW))continue;o.push({n:WEP[k].n,d:l?`Poziom ${l+1}: mocniej, szybciej`:WEP[k].d,tag:l?`Broń · poziom ${l} → ${l+1}`:'Nowa broń',isNew:!l,go:()=>pick('w',k)})}
@@ -582,7 +596,7 @@ function showEnd(){if($('ovEnd').classList.contains('on'))return;bunkerOpen=fals
  $('endT').textContent=rec?'NOWY REKORD!':(team.length>1?'ODDZIAŁ POLEGŁ':'POLEGŁEŚ');$('endTeam').textContent=team.length>1?'Oddział: '+team.join(', '):'';const st=$('endS');st.innerHTML='';
  [[sc.toLocaleString('pl-PL'),'punktów'],[fmt(S.t),'przetrwany czas'],[S.kills,'skrzatów'],[S.lvl,'poziom'],[S.tier+1,'trudność']].forEach(([v,l])=>{const d=document.createElement('div');d.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(s);st.append(d)});
  const tb=$('top');tb.innerHTML='';a.forEach(r=>{const li=document.createElement('li');li.textContent=`${Number(r.s).toLocaleString('pl-PL')} pkt · ${fmt(r.t||0)} · ${r.k||0} skrzatów${r.n?' · '+r.n:''} · ${r.d||''}`;if(r.s===sc&&r.t===Math.floor(S.t))li.style.color='var(--gold)';tb.append(li)});
- $('ovEnd').classList.add('on');$('touch').style.display='none';$('bPause').style.display='none';$('joy').style.display='none';joy.id=null}
+ $('ovEnd').classList.add('on');$('touch').style.display='none';$('bPause').style.display='none';$('bSnd').style.display='none';$('sndPanel').classList.remove('on');$('joy').style.display='none';joy.id=null}
 $('bAgain').onclick=()=>{leaveNet();$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');$('hud').style.display='none';$('weps').style.display='none';reset();idle();renderStart()};
 // desktop app (Electron) extras: quit button + auto-update status
 if(window.desktop){for(const id of['dkStart','dkPause','dkEnd']){const q=document.createElement('button');q.className='btn';q.style.background='#2b3640';q.style.marginLeft='8px';q.textContent='Wyjdź z gry';q.onclick=()=>window.desktop.quit();$(id).append(q)}
@@ -822,7 +836,7 @@ function draw(dt,t){const m=me(),live=dt>0;
 // idle start scene: a few gnomes behind the soldier
 function idle(){for(let i=0;i<12;i++){const a=Math.PI+.25+i/11*(Math.PI-.5),rr=3.5+(i%3)*1.2;S.en.push({id:-1-i,type:i%4?'gnome':'runner',x:Math.cos(a)*rr,z:Math.sin(a)*rr,hp:1,mhp:1,sp:0,r:.3,fl:0,ph:i,kx:0,kz:0})}}
 reset();idle();
-function closeSplash(){const sp=$('splash');if(!sp.classList.contains('on'))return;sp.classList.remove('on');snd('pick');askNick()}
+function closeSplash(){const sp=$('splash');if(!sp.classList.contains('on'))return;sp.classList.remove('on');snd('pick');startMusic();askNick()}
 $('splash').addEventListener('click',closeSplash);addEventListener('keydown',e=>{if($('splash').classList.contains('on')){e.preventDefault();e.stopImmediatePropagation();closeSplash()}},true);
 const clk=new THREE.Clock();let el=0;
 R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);el+=dt;

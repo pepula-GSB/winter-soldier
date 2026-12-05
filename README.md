@@ -41,6 +41,7 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 - **Trudność:** każdy pokonany Król Skrzatów daje skrzatom +10% HP i obrażeń.
 - **Bunkier i pomocnik:** po pokonaniu 3 Królów możesz w bunkrze zwerbować jednego pomocnika (Strzelec, Szturmowiec, Kaemista albo Grenadier).
 - **Choinki** są przeszkodami.
+- **Muzyka:** marsz „Erika” w wersji z dzwonkami (nagranie własne, FL Studio). Głośność muzyki i efektów ustawiasz na ekranie startowym albo w grze pod przyciskiem ♪.
 
 ## Uruchomienie lokalnie
 
@@ -90,3 +91,9 @@ desktop/              aplikacja Windows (Electron + electron-updater)
 ```
 
 Model jest low-poly z płaskim cieniowaniem, Y w górę, przód w stronę +Z, więc nadaje się też do Godota.
+
+## Licencja i podpisywanie
+
+Kod jest na licencji [MIT](LICENSE).
+
+**Code signing policy:** zasady podpisywania instalatora i polityka prywatności są w pliku [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).

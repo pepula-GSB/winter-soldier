@@ -9,8 +9,7 @@
   "scripts": {
     "prepare-game": "node scripts/prepare-game.js",
     "start": "npm run prepare-game && electron .",
-    "dist": "npm run prepare-game && electron-builder --win nsis --publish never",
-    "release": "npm run prepare-game && electron-builder --win nsis --publish always"
+    "dist": "npm run prepare-game && electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -44,7 +43,8 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Winter Soldier"
+      "shortcutName": "Winter Soldier",
+      "differentialPackage": false
     },
     "publish": [
       {

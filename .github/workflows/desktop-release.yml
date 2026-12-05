@@ -1,15 +1,17 @@
-# Builds the Windows app and publishes it to GitHub Releases on every push to main.
+# Builds the Windows installer on every push to main, signs it through SignPath
+# (once the SIGNPATH_API_TOKEN secret is set) and publishes it to GitHub Releases.
 # Installed apps check Releases on start (electron-updater) and update themselves.
 name: Aplikacja Windows
 
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'tools/**']
+    paths-ignore: ['README.md', 'CODE_SIGNING_POLICY.md', 'tools/**']
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: desktop-release
@@ -18,9 +20,12 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
     defaults:
       run:
         working-directory: desktop
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -32,9 +37,54 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Numer wersji (1.0.<nr builda>)
-        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+        run: |
+          npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+          echo "VERSION=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
 
-      - name: Budowa i publikacja instalatora
-        run: npm run release
+      - name: Budowa instalatora
+        run: npm run dist
+
+      - name: Przygotowanie do podpisu
+        if: env.SIGNPATH_API_TOKEN != ''
+        run: mkdir -p unsigned && cp "dist/WinterSoldier-Setup-${VERSION}.exe" unsigned/
+
+      - name: Wysłanie niepodpisanego instalatora
+        id: upload-unsigned
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: desktop/unsigned/*.exe
+          if-no-files-found: error
+
+      - name: Podpis przez SignPath (wymaga zatwierdzenia w SignPath)
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'winter-soldier' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: desktop/signed
+
+      - name: Wybór pliku do publikacji
+        run: |
+          mkdir -p release
+          if [ -f "signed/WinterSoldier-Setup-${VERSION}.exe" ]; then
+            cp "signed/WinterSoldier-Setup-${VERSION}.exe" release/
+            echo "SIGNED=tak" >> "$GITHUB_ENV"
+          else
+            cp "dist/WinterSoldier-Setup-${VERSION}.exe" release/
+            echo "SIGNED=nie" >> "$GITHUB_ENV"
+          fi
+          node scripts/write-latest-yml.js "release/WinterSoldier-Setup-${VERSION}.exe" "$VERSION" release
+
+      - name: Publikacja w Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes="Winter Soldier ${VERSION}. Instalator podpisany: ${SIGNED}."
+          gh release create "v${VERSION}" release/* --repo "${{ github.repository }}" --title "Winter Soldier ${VERSION}" --notes "$notes" --target "${{ github.sha }}"
