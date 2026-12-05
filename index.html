@@ -370,10 +370,10 @@ const BUBM=new THREE.MeshLambertMaterial({color:0x6fb6ff,transparent:true,opacit
 const ICEM=new THREE.MeshLambertMaterial({color:0xbfe9ff,transparent:true,opacity:.5,depthWrite:false}),ICEG=new THREE.BoxGeometry(.95,2.05,.95);
 function syncModels(){if(!model)return;const ids=new Set(S.pl.map(p=>p.id));
  for(const[id,o]of models)if(!ids.has(id)){scene.remove(o.m);scene.remove(o.ice);scene.remove(o.sand);scene.remove(o.bub);o.label.remove();models.delete(id)}
- for(const p of S.pl){let o=models.get(p.id);if(!o){const m=model.clone();m.visible=true;scene.add(m);const lab=document.createElement('div');lab.className='tag';$('names').append(lab);const ice=new THREE.Mesh(ICEG,ICEM);ice.visible=false;scene.add(ice);const sand=new THREE.Mesh(SANDG,MAT);sand.visible=false;scene.add(sand);const bub=new THREE.Mesh(BUBG,BUBM);bub.visible=false;scene.add(bub);o={m,ice,sand,bub,label:lab,lk:'',rx:p.x,rz:p.z,ry:0};models.set(p.id,o)}
+ for(const p of S.pl){let o=models.get(p.id);if(!o){const m=model.clone();m.rotation.set(0,0,0);m.position.set(0,0,0);m.visible=true;scene.add(m);const lab=document.createElement('div');lab.className='tag';$('names').append(lab);const ice=new THREE.Mesh(ICEG,ICEM);ice.visible=false;scene.add(ice);const sand=new THREE.Mesh(SANDG,MAT);sand.visible=false;scene.add(sand);const bub=new THREE.Mesh(BUBG,BUBM);bub.visible=false;scene.add(bub);o={m,ice,sand,bub,label:lab,lk:'',rx:p.x,rz:p.z,ry:0};models.set(p.id,o)}
   const lk=p.look.hat+'|'+p.look.uni;if(o.lk!==lk){lookTo(o.m,p.look);o.lk=lk}}
  model.visible=S.state==='start'}
-new GLTFLoader().load('assets/soldier.glb',g=>{model=g.scene;scene.add(model);applyLook();hModel=model.clone();hModel.visible=false;scene.add(hModel);$('loadmsg').textContent='';renderStart()},undefined,()=>{$('loadmsg').textContent='Nie udało się wczytać modelu'});
+new GLTFLoader().load('assets/soldier.glb',g=>{model=g.scene;scene.add(model);applyLook();hModel=model.clone();hModel.rotation.set(0,0,0);hModel.visible=false;scene.add(hModel);$('loadmsg').textContent='';renderStart()},undefined,()=>{$('loadmsg').textContent='Nie udało się wczytać modelu'});
 // ---------- spatial grid ----------
 const G=new Map(),CS=2;
 function cellKey(cx,cz){return (cx+500)*2000+(cz+500)}
@@ -768,7 +768,7 @@ function draw(dt,t){const m=me(),live=dt>0;
   if(mine){o.rx=p.x;o.rz=p.z}else{const k=Math.min(1,dt*12);o.rx+=(p.x-o.rx)*k;o.rz+=(p.z-o.rz)*k}
   const bob=p.moving&&p.y===0&&!p.down?Math.abs(Math.sin(t*12))*.06:0;o.m.position.set(o.rx,p.carried?1.45+Math.sin(t*14)*.08:(p.down?.15:p.y)+bob,o.rz);
   const ty=p.aimT>0?p.aim:p.yaw;let dy=ty-o.m.rotation.y;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;o.m.rotation.y+=dy*Math.min(1,dt*14);
-  o.m.rotation.x=p.carried?-1.2+Math.sin(t*9)*.25:p.down?-1.45:(p.dash>0?.35:(p.moving?.08:0));
+  o.m.rotation.z=0;o.m.rotation.x=p.carried?-1.2+Math.sin(t*9)*.25:p.down?-1.45:(p.dash>0?.35:(p.moving?.08:0));
   const blink=(mine?p.inv>0||p.iv:false)&&S.state==='play'&&((t*20)|0)%2&&!(p.dash>0);o.m.visible=!blink;
   if(live&&p.fla>0&&!p.down){for(let i=0;i<3;i++){const aa=p.fyaw+(Math.random()-.5)*.6,sp=6+Math.random()*3;if(parts.length<PN)parts.push({x:o.rx+Math.sin(p.fyaw)*.5,y:p.y+1,z:o.rz+Math.cos(p.fyaw)*.5,vx:Math.sin(aa)*sp,vy:Math.random()*.6,vz:Math.cos(aa)*sp,l:.5,c:Math.random()<.5?FIRE[0]:FIRE[1],fire:1})}}
   o.ice.visible=p.frz>0&&!p.down;if(o.ice.visible)o.ice.position.set(o.rx,1.02,o.rz);
