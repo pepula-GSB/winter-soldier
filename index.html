@@ -91,6 +91,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
 .btn{min-height:48px;padding:0 26px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 18px Oswald,sans-serif;cursor:pointer;margin-top:14px}
 .btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .keys{font-size:13px;color:#aab6c0;margin-top:14px}
+.menu{display:grid;justify-items:center;gap:10px;margin-top:6px}.menu p{margin:2px auto}
+.mbtn{width:min(84vw,320px);min-height:56px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 22px Oswald,sans-serif;letter-spacing:.03em;cursor:pointer}
+.mbtn.alt{background:#2b3a2a;border:2px solid var(--gold)}.mbtn:hover,.mbtn:focus-visible{filter:brightness(1.12);outline:2px solid #fff;outline-offset:2px}
+.back{display:inline-block;margin-top:14px;font-size:16px}
+.howto{margin:14px auto 0;max-width:560px;text-align:left;background:#1b2631;border-radius:12px;padding:10px 14px}.howto summary{cursor:pointer;font:600 16px Oswald,sans-serif}.howto p{font-size:14px}
 .splash{position:fixed;inset:0;z-index:20;background:#0b0d10;display:none;cursor:pointer;overflow:hidden}.splash.on{display:block}
 .splash .sbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(24px) brightness(.45)}
 .splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -130,19 +135,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cdd9e3;font:15px/1.4 
  <p class="keys">Nick widzą inni gracze w trybie wieloosobowym i zapisuje się w tabeli wyników.</p></div></div>
 <div class="ov" id="ovStart"><div class="box">
  <h1>WINTER SOLDIER</h1>
- <p>Skrzaty przejęły las. Trzymaj linię jak najdłużej, zbieraj pierniki, wbijaj poziomy i składaj arsenał. Uważaj na niebieskich skrzatów z workami: rzucają prezentami-bombami, uciekaj z czerwonego koła. Czerwoni skrzaci z czarną paczką to kamikaze: zestrzel ich, zanim dobiegną, bo wybuchają. Rzadziej trafisz na mroźnego skrzata (niebieskie koło: uciekaj albo skacz, bo zamraża) i zielarza z latarnią, który leczy inne skrzaty – jego bij pierwszego. Po pokonaniu 3 Królów możesz zwerbować pomocnika w bunkrze. Co 3 minuty przychodzi Król Skrzatów, a po każdym pokonanym skrzaty mają +10% HP i obrażeń. Liczą się punkty. Możesz grać sam albo w oddziale do 5 osób: jeden zakłada pokój, reszta dołącza kodem.</p><p id="best" style="color:var(--gold);font-weight:600"></p><p id="who"></p>
  <p id="loadmsg" style="color:var(--gold)">Ładowanie modelu…</p>
- <h2 style="margin-top:12px">Wygląd żołnierza</h2>
- <div class="look"><div class="lrow"><span>Czapka</span><div class="chips" id="hatChips"></div></div><div class="lrow"><span>Mundur</span><div class="chips" id="uniChips"></div></div></div>
- <h2 style="margin-top:12px">Dźwięk</h2>
- <div class="look"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
- <h2 style="margin-top:14px">Wybierz pierwszą broń</h2>
- <div class="cards" id="startCards"></div>
- <div class="modes"><button class="btn" id="bSolo">Graj solo</button><button class="btn alt" id="bHost">Załóż pokój</button>
- <form id="joinForm" class="row2"><input id="joinIn" class="inp code" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button class="btn alt" type="submit" style="margin-top:0">Dołącz</button></form></div>
- <p id="netErr" class="err"></p>
- <div class="keys">WASD / strzałki: ruch · Spacja: skok · Shift: ślizg · E: bunkier · P: pauza (solo) · Strzelanie jest automatyczne<br>Na telefonie: lewy kciuk to joystick, po prawej skok i ślizg</div>
- <p id="upd" style="color:var(--gold);min-height:1em"></p><div id="dkStart"></div>
+ <div data-pg="main" class="menu">
+  <p id="best" style="color:var(--gold);font-weight:600"></p>
+  <button class="mbtn" data-go="solo">Single player</button>
+  <button class="mbtn" data-go="multi">Multiplayer</button>
+  <button class="mbtn alt" data-go="opts">Opcje</button>
+  <button class="mbtn alt" id="bQuit">Wyjdź</button>
+  <p id="who"></p><p id="upd" style="color:var(--gold);min-height:1em"></p>
+ </div>
+ <div data-pg="solo multi">
+  <h2 id="pgTitle" style="margin-top:4px">Single player</h2>
+  <div class="look"><div class="lrow"><span>Czapka</span><div class="chips" id="hatChips"></div></div><div class="lrow"><span>Mundur</span><div class="chips" id="uniChips"></div></div></div>
+  <h2 style="margin-top:14px;font-size:24px">Pierwsza broń</h2>
+  <div class="cards" id="startCards"></div>
+ </div>
+ <div data-pg="solo"><button class="btn" id="bSolo" style="min-width:200px">Start</button></div>
+ <div data-pg="multi"><div class="modes"><button class="btn" id="bHost">Załóż pokój</button>
+  <form id="joinForm" class="row2"><input id="joinIn" class="inp code" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button class="btn alt" type="submit" style="margin-top:0">Dołącz</button></form></div>
+  <p id="netErr" class="err"></p></div>
+ <div data-pg="opts">
+  <h2 style="margin-top:4px">Opcje</h2>
+  <div class="look"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
+  <button class="btn alt" id="bNick">Zmień nick</button>
+  <div class="keys">WASD / strzałki: ruch · Spacja: skok · Shift: ślizg · Q: ultimate · E: bunkier · P: pauza (solo) · Strzelanie jest automatyczne<br>Na telefonie: lewy kciuk to joystick, po prawej skok, ślizg i ULT</div>
+  <details class="howto"><summary>Jak grać</summary><p>Skrzaty przejęły las. Trzymaj linię jak najdłużej, zbieraj pierniki, wbijaj poziomy i składaj arsenał. Uważaj na niebieskich skrzatów z workami: rzucają prezentami-bombami, uciekaj z czerwonego koła. Czerwoni skrzaci z czarną paczką to kamikaze: zestrzel ich, zanim dobiegną, bo wybuchają. Rzadziej trafisz na mroźnego skrzata (niebieskie koło: uciekaj albo skacz, bo zamraża) i zielarza z latarnią, który leczy inne skrzaty – jego bij pierwszego. Po pokonaniu 3 Królów możesz zwerbować pomocnika w bunkrze. Co 3 minuty przychodzi Król Skrzatów, a po każdym pokonanym skrzaty mają +10% HP i obrażeń. Liczą się punkty. Możesz grać sam albo w oddziale do 5 osób: jeden zakłada pokój, reszta dołącza kodem.</p></details>
+ </div>
+ <button class="linkb back" data-go="main" data-pg="solo multi opts">← Wróć do menu</button>
 </div></div>
 <div class="ov" id="ovLobby"><div class="box"><h2 id="lobTitle">Pokój</h2><p>Kod pokoju – podaj go kolegom:</p><div class="bigcode" id="lobCode">····</div>
  <button class="linkb" id="bCopy">Kopiuj kod</button><ul class="lob" id="lobList"></ul><h2 style="font-size:22px;margin-top:10px">Twoja specjalizacja oddziałowa</h2><div class="cards" id="roleCards"></div><p id="lobInfo"></p><p id="lobErr" class="err"></p>
@@ -544,7 +563,14 @@ function moveLocal(p,dt){if(p.down||p.carried||p.frz>0||p.trench>0){p.moving=fal
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.h);banner.h=setTimeout(()=>b.style.opacity=0,2400)}
 function card(o){const b=document.createElement('button');b.className='card'+(o.isNew?' new':'')+(o.sel?' sel':'');
  const tt=document.createElement('b');tt.textContent=o.n;const sm=document.createElement('small');sm.textContent=o.tag;const sp=document.createElement('span');sp.textContent=o.d;b.append(tt,sm,sp);b.onclick=()=>o.go();return b}
-function renderStart(){showBest();$('who').textContent='';if(nick){$('who').append('Grasz jako ');const b=document.createElement('b');b.textContent=nick;$('who').append(b,' ');const ch=document.createElement('button');ch.className='linkb';ch.textContent='zmień nick';ch.onclick=askNick;$('who').append(ch)}
+let curPg='main';
+function showPage(p){curPg=p;for(const el of document.querySelectorAll('#ovStart [data-pg]'))el.style.display=el.dataset.pg.split(' ').includes(p)?'':'none';
+ if(p==='solo'||p==='multi')$('pgTitle').textContent=p==='solo'?'Single player':'Multiplayer';netErr('');$('ovStart').scrollTop=0}
+for(const b of document.querySelectorAll('#ovStart [data-go]'))b.addEventListener('click',()=>{showPage(b.dataset.go);snd('pick')});
+$('bQuit').style.display=window.desktop?'':'none';$('bQuit').onclick=()=>{if(window.desktop)window.desktop.quit()};
+$('bNick').onclick=()=>askNick();
+showPage('main');
+function renderStart(){showBest();$('who').textContent='';if(nick){$('who').append('Grasz jako ');const b=document.createElement('b');b.textContent=nick;$('who').append(b,' ');}
  const c=$('startCards');c.innerHTML='';['kar','mp40','gren'].forEach(k=>c.append(card({n:WEP[k].n,d:WEP[k].d,tag:startWep===k?'Wybrana broń startowa':'Broń startowa',isNew:true,sel:startWep===k,go:()=>{startWep=k;renderStart();snd('pick')}})))}
 function askNick(){$('ovStart').classList.remove('on');$('ovNick').classList.add('on');const i=$('nickIn');i.value=nick;setTimeout(()=>{try{i.focus();i.select()}catch(e){}},50)}
 $('nickForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('nickIn').value);if(!$('nickIn').value.trim())return;nick=n;try{localStorage.setItem('frontZimowy.nick',nick)}catch(e){}
@@ -600,9 +626,9 @@ function showEnd(){if($('ovEnd').classList.contains('on'))return;bunkerOpen=fals
  [[sc.toLocaleString('pl-PL'),'punktów'],[fmt(S.t),'przetrwany czas'],[S.kills,'skrzatów'],[S.lvl,'poziom'],[S.tier+1,'trudność']].forEach(([v,l])=>{const d=document.createElement('div');d.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(s);st.append(d)});
  const tb=$('top');tb.innerHTML='';a.forEach(r=>{const li=document.createElement('li');li.textContent=`${Number(r.s).toLocaleString('pl-PL')} pkt · ${fmt(r.t||0)} · ${r.k||0} skrzatów${r.n?' · '+r.n:''} · ${r.d||''}`;if(r.s===sc&&r.t===Math.floor(S.t))li.style.color='var(--gold)';tb.append(li)});
  $('ovEnd').classList.add('on');$('touch').style.display='none';$('bPause').style.display='none';$('bSnd').style.display='none';$('sndPanel').classList.remove('on');$('joy').style.display='none';joy.id=null}
-$('bAgain').onclick=()=>{leaveNet();$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');$('hud').style.display='none';$('weps').style.display='none';reset();idle();renderStart()};
+$('bAgain').onclick=()=>{leaveNet();$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');showPage('main');$('hud').style.display='none';$('weps').style.display='none';reset();idle();renderStart()};
 // desktop app (Electron) extras: quit button + auto-update status
-if(window.desktop){for(const id of['dkStart','dkPause','dkEnd']){const q=document.createElement('button');q.className='btn';q.style.background='#2b3640';q.style.marginLeft='8px';q.textContent='Wyjdź z gry';q.onclick=()=>window.desktop.quit();$(id).append(q)}
+if(window.desktop){for(const id of['dkPause','dkEnd']){const q=document.createElement('button');q.className='btn';q.style.background='#2b3640';q.style.marginLeft='8px';q.textContent='Wyjdź z gry';q.onclick=()=>window.desktop.quit();$(id).append(q)}
  window.desktop.onUpdate(st=>{const u=$('upd');u.textContent='';const v=st.version?String(st.version):'';
   if(st.state==='downloading')u.textContent=`Pobieram aktualizację ${v}${st.percent!=null?' · '+st.percent+'%':''}…`;
   else if(st.state==='latest')u.textContent=`Wersja ${v} · aktualna`;
