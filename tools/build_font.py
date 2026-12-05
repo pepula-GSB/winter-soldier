@@ -39,6 +39,24 @@ spec=[('aogonek',0x105,'a',ogonek),('Aogonek',0x104,'A',lambda b_:ogonek(b_,True
 ('nacute',0x144,'n',acute),('Nacute',0x143,'N',lambda b_:acute(b_,True)),('sacute',0x15b,'s',acute),('Sacute',0x15a,'S',lambda b_:acute(b_,True)),
 ('zacute',0x17a,'z',acute),('Zacute',0x179,'Z',lambda b_:acute(b_,True)),('zdotaccent',0x17c,'z',dot),('Zdotaccent',0x17b,'Z',lambda b_:dot(b_,True))]
 for name,u,base,f in spec:add(name,u,base,f(base))
+
+# readable k: stem from 'l' plus a diagonal arm and leg
+def mk_k():
+    import math
+    pen=TTGlyphPen(None)
+    def bar(x1,y1,x2,y2,w):
+        cx,cy=(x1+x2)/2,(y1+y2)/2;L=math.hypot(x2-x1,y2-y1);a=math.atan2(y2-y1,x2-x1);rect(pen,cx,cy,L,w,a)
+    bar(370,560,830,1080,KW);bar(460,610,860,40,KW*1.15)
+    draw(pen,'l',70,0)
+    g=pen.glyph();G['k']=g;H['k']=(max(H['k'][0],910),H['l'][1]+70)
+KW=150
+mk_k()
+for l in t['GSUB'].table.LookupList.Lookup:
+    for st in l.SubTable:
+        if hasattr(st,'ligatures'):
+            for f in list(st.ligatures):
+                st.ligatures[f]=[lg for lg in st.ligatures[f] if not lg.LigGlyph.endswith('_k') and lg.LigGlyph not in('c_k','uni338F')]
+                if not st.ligatures[f]:del st.ligatures[f]
 t['maxp'].numGlyphs=len(t.getGlyphOrder())
 if 'post' in t and hasattr(t['post'],'extraNames'):pass
 t['name'].setName('WSFraktur',1,3,1,0x409);t['name'].setName('WSFraktur',4,3,1,0x409)
