@@ -96,4 +96,8 @@ Model jest low-poly z płaskim cieniowaniem, Y w górę, przód w stronę +Z, wi
 
 Kod jest na licencji [MIT](LICENSE).
 
+Zasoby osób trzecich:
+
+- Kula disco: „[Free Realistic Disco Ball](https://sketchfab.com/3d-models/free-realistic-disco-ball-f59e18c05c99406086dc1bffff07bafc)” autorstwa [zoozi (zozo.surreal)](https://sketchfab.com/zoozi), licencja [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Zmiany: usunięta wewnętrzna sfera, uproszczona i przeskalowana na potrzeby gry (`assets/models/disco_ball.glb`).
+
 **Code signing policy:** zasady podpisywania instalatora i polityka prywatności są w pliku [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).

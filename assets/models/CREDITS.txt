@@ -1,0 +1,5 @@
+disco_ball.glb
+"Free Realistic Disco Ball" by zoozi (zozo.surreal) - https://sketchfab.com/zoozi
+Source: https://sketchfab.com/3d-models/free-realistic-disco-ball-f59e18c05c99406086dc1bffff07bafc
+License: CC BY 4.0 - http://creativecommons.org/licenses/by/4.0/
+Changes: inner base sphere removed, transforms baked, scaled to 0.9 m, vertex data quantized.
