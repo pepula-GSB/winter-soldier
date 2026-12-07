@@ -50,6 +50,11 @@ MATS = {
     "santa":   ((0xc0, 0x1e, 0x2a), 0.0, 0.9),
     "wool":    ((0x6a, 0x6e, 0x72), 0.0, 1.0),
     "capblack":((0x1e, 0x1f, 0x21), 0.0, 0.9),
+    "whelm2":  ((0xb8, 0xbb, 0xae), 0.2, 0.75),
+    "sole":    ((0x10, 0x10, 0x10), 0.0, 0.7),
+    "eyew":    ((0xe8, 0xe4, 0xdc), 0.0, 0.4),
+    "lip":     ((0xb0, 0x7c, 0x6c), 0.0, 0.7),
+    "brow":    ((0x4a, 0x36, 0x26), 0.0, 0.9),
 }
 tris = {}  # group -> material -> list of (3,3) arrays
 CUR = "base"
@@ -158,9 +163,12 @@ HEAD = T(0, 1.635, 0.015)
 group("base")
 for sx in (+1, -1):
     x = 0.095 * sx
-    frustum("boots", T(x, 0.0, 0.0), 0.072, 0.068, 0.40, 8)
-    box("boots", T(x, 0.04, 0.06), 0.11, 0.08, 0.24)
-    box("boots", T(x, 0.012, 0.165), 0.10, 0.024, 0.05)
+    frustum("boots", T(x, 0.05, 0.0) @ S(1, 1, 1.08), 0.066, 0.074, 0.36, 12)
+    frustum("boots", T(x, 0.40, 0.0) @ S(1, 1, 1.08), 0.077, 0.077, 0.022, 12)
+    sphere("boots", T(x, 0.058, 0.07) @ S(0.88, 0.62, 1.75), 0.062, 12, 6)
+    sphere("boots", T(x, 0.07, 0.0) @ S(1.0, 0.8, 1.05), 0.068, 12, 5)
+    box("sole", T(x, 0.012, 0.06), 0.112, 0.026, 0.265)
+    box("sole", T(x, 0.03, -0.045), 0.1, 0.05, 0.085)
 # belt, pouches, Y-straps
 frustum("leather", T(0, 0.97, 0) @ S(1, 1, ZS), 0.212, 0.212, 0.055, 10, caps=False)
 box("metal", T(0, 0.997, 0.168), 0.06, 0.045, 0.01)
@@ -183,12 +191,22 @@ box("leather", T(0.19, 0.83, -0.10) @ Ry(-0.4), 0.03, 0.20, 0.14)
 beam("wood", (0.19, 0.93, -0.10), (0.19, 1.08, -0.11), 0.025, 0.025)
 # neck + head
 frustum("skin", T(0, 1.46, 0.0), 0.052, 0.05, 0.10, 8)
-sphere("skin", HEAD @ S(0.95, 1.08, 1.0), 0.105, 10, 7)
-box("skin", HEAD @ T(0, -0.005, 0.105) @ Rx(-0.2), 0.03, 0.05, 0.03)
+sphere("skin", HEAD @ S(0.93, 1.06, 1.0), 0.105, 16, 10)
+sphere("skin", HEAD @ T(0, -0.055, 0.022) @ S(0.82, 0.62, 0.86), 0.1, 14, 8)
+sphere("skin", HEAD @ T(0, -0.098, 0.068) @ S(1.25, 0.8, 0.9), 0.026, 10, 6)
 for sx in (+1, -1):
-    box("eye", HEAD @ T(0.038 * sx, 0.018, 0.098), 0.022, 0.016, 0.01)
-    box("skin", HEAD @ T(0.102 * sx, 0.0, 0.0), 0.02, 0.045, 0.035)
-box("skin", HEAD @ T(0, -0.085, 0.045), 0.10, 0.04, 0.10)
+    sphere("skin", HEAD @ T(0.05 * sx, -0.052, 0.07) @ S(0.9, 0.6, 0.55), 0.024, 8, 5)
+# brow ridge, nose, mouth
+box("skin", HEAD @ T(0, -0.02, 0.094) @ Rx(-0.15), 0.088, 0.016, 0.022)
+box("skin", HEAD @ T(0, -0.046, 0.103) @ Rx(-0.32), 0.024, 0.05, 0.03)
+sphere("skin", HEAD @ T(0, -0.066, 0.113) @ S(1.1, 0.85, 1.0), 0.015, 8, 5)
+box("lip", HEAD @ T(0, -0.086, 0.096) @ Rx(-0.1), 0.028, 0.005, 0.008)
+for sx in (+1, -1):
+    box("eyew", HEAD @ T(0.036 * sx, -0.035, 0.094), 0.024, 0.013, 0.008)
+    box("eye", HEAD @ T(0.034 * sx, -0.035, 0.0985), 0.011, 0.011, 0.004)
+    box("brow", HEAD @ T(0.037 * sx, -0.022, 0.104) @ Rz(0.12 * sx), 0.03, 0.007, 0.008)
+    sphere("skin", HEAD @ T(0.097 * sx, -0.032, -0.008) @ S(0.3, 0.85, 0.55), 0.032, 8, 5)
+    sphere("lip", HEAD @ T(0.1 * sx, -0.032, -0.006) @ S(0.2, 0.6, 0.38), 0.028, 6, 4)
 # rifle (Kar98k)
 group("gun_kar")
 BUTT = np.array([-0.20, 1.06, -0.04]); MUZZ = np.array([-0.07, 1.20, 1.03]); D = MUZZ - BUTT
@@ -238,29 +256,41 @@ beam("metal", pt(0.86, 0.04), pt(0.86, 0.09), 0.012, 0.01, UPV)
 beam("metal", pt(0.30, 0.07), pt(0.34, 0.09), 0.012, 0.03, UPV)
 group("base")
 ARMS = [((-0.235, 1.40, 0.0), (-0.31, 1.17, 0.02), R_HAND), ((0.235, 1.40, 0.0), (0.20, 1.17, 0.30), L_HAND)]
-for sh, el, hd in ARMS:
-    sphere("skin", T(*hd) @ S(1.0, 1.0, 0.8), 0.047, 8, 5)
+AX = D / np.linalg.norm(D)
+def fist(hd, side):
+    hd = np.array(hd)
+    sphere("skin", T(*(hd + np.array([side * 0.022, 0.004, 0]))) @ S(0.75, 1.0, 1.15), 0.042, 10, 6)
+    for i in range(4):
+        c = hd + AX * ((i - 1.5) * 0.019) + np.array([-side * 0.012, -0.03, 0])
+        F = frame_to(c - np.array([side * 0.035, 0, 0]), c + np.array([side * 0.035, 0, 0]), UPV)
+        frustum("skin", F, 0.0115, 0.0105, 1.0, 6)
+    limb("skin", hd + np.array([side * 0.01, 0.03, -0.01]), hd + np.array([-side * 0.02, 0.04, 0.035]), 0.012, 0.01, 6, up=UPV)
+fist(R_HAND, -1)
+fist(L_HAND, +1)
 
 # ---------------- UNIFORMS ----------------
 def sleeves(cloth, cuff):
     for sh, el, hd in ARMS:
-        sphere(cloth, T(*sh), 0.075, 8, 5)
-        limb(cloth, sh, el, 0.068, 0.06)
-        sphere(cloth, T(*el), 0.06, 8, 4)
-        wr = np.array(hd) + (np.array(el) - np.array(hd)) * 0.18
-        limb(cloth, el, wr, 0.06, 0.056)
-        limb(cuff, wr, np.array(hd) + (np.array(el) - np.array(hd)) * 0.12, 0.062, 0.062)
+        sphere(cloth, T(*sh), 0.075, 12, 6)
+        limb(cloth, sh, el, 0.068, 0.06, 12)
+        sphere(cloth, T(*el), 0.06, 12, 6)
+        wr = np.array(hd) + (np.array(el) - np.array(hd)) * 0.2
+        limb(cloth, el, wr, 0.06, 0.05, 12)
+        limb(cuff, wr, np.array(hd) + (np.array(el) - np.array(hd)) * 0.12, 0.056, 0.056, 12)
 
 def upper(cloth, collar):
-    frustum(cloth, T(0, 1.00, 0) @ S(1, 1, ZS), 0.205, 0.215, 0.36, 10, caps=False)
-    frustum(cloth, T(0, 1.36, 0) @ S(1, 1, ZS), 0.215, 0.11, 0.11, 10)
+    frustum(cloth, T(0, 1.00, 0) @ S(1, 1, ZS), 0.205, 0.215, 0.20, 16, caps=False)
+    frustum(cloth, T(0, 1.20, 0) @ S(1, 1, ZS), 0.215, 0.222, 0.16, 16, caps=False)
+    frustum(cloth, T(0, 1.36, 0) @ S(1, 1, ZS), 0.222, 0.11, 0.11, 16)
     for sx in (+1, -1):
         box(cloth, T(0.15 * sx, 1.455, 0) @ Rz(-0.35 * sx), 0.12, 0.018, 0.06)
-    frustum(collar, T(0, 1.44, 0) @ S(1, 1, 0.85), 0.11, 0.085, 0.08, 10)
+        box(collar, T(0.165 * sx, 1.458, 0) @ Rz(-0.35 * sx), 0.10, 0.012, 0.048)
+        sphere("button", T(0.12 * sx, 1.478, 0) , 0.008, 6, 3)
+    frustum(collar, T(0, 1.44, 0) @ S(1, 1, 0.85), 0.11, 0.085, 0.08, 14)
 
 # 1) greatcoat (Mantel)
 group("uni_mantel")
-frustum("coat", T(0, 0.43, 0) @ S(1, 1, ZS), 0.265, 0.205, 0.57, 10)
+frustum("coat", T(0, 0.43, 0) @ S(1, 1, ZS), 0.27, 0.205, 0.57, 16)
 upper("coat", "collar")
 box("collar", T(0, 0.70, 0.205), 0.012, 0.55, 0.012)
 for i in range(6):
@@ -272,7 +302,7 @@ sleeves("coat", "collar")
 
 # 2-4) field tunic style (Feldbluse / winter suit / tropical)
 def tunic(cloth, collar, trous, hood=False, pockets=True):
-    frustum(cloth, T(0, 0.80, 0) @ S(1, 1, ZS), 0.235, 0.205, 0.20, 10)
+    frustum(cloth, T(0, 0.80, 0) @ S(1, 1, ZS), 0.24, 0.205, 0.20, 16)
     upper(cloth, collar)
     for i in range(5):
         sphere("button", T(0, 0.86 + i * 0.11, 0.175), 0.011, 6, 3)
@@ -282,7 +312,8 @@ def tunic(cloth, collar, trous, hood=False, pockets=True):
             box(collar, T(0.095 * sx, 1.285, 0.172) @ Rx(-0.08), 0.09, 0.025, 0.02)
             box(cloth, T(0.12 * sx, 0.88, 0.185) @ Ry(0.25 * sx), 0.10, 0.11, 0.02)
     for sx in (+1, -1):
-        frustum(trous, T(0.095 * sx, 0.38, 0.0), 0.078, 0.1, 0.46, 8)
+        frustum(trous, T(0.095 * sx, 0.38, 0.0), 0.08, 0.1, 0.46, 12)
+        frustum(trous, T(0.095 * sx, 0.395, 0.0) @ S(1, 1, 1.08), 0.08, 0.088, 0.05, 12)
     box(trous, T(0, 0.80, 0), 0.25, 0.1, 0.16)
     if hood:
         sphere(cloth, T(0, 1.47, -0.12) @ S(1.1, 0.7, 0.8), 0.11, 8, 4)
@@ -328,80 +359,201 @@ frustum("furtrim", T(0, 1.42, -0.03) @ Rx(-1.2) @ S(1.25, 1, 0.9), 0.12, 0.12, 0
 sleeves("parka", "furtrim")
 
 # ---------------- HEADGEAR ----------------
+def lathe(mat, M, prof, n=28, a0=0.0, a1=2 * math.pi, flip=False):
+    """Surface of revolution. prof(a) -> list of (r, y) from top to bottom; a=pi/2 faces +Z (front)."""
+    closed = abs(a1 - a0 - 2 * math.pi) < 1e-6
+    m = n if closed else n + 1
+    A = [a0 + (a1 - a0) * i / n for i in range(m)]
+    rings = [[(r * math.cos(a), y, r * math.sin(a)) for r, y in prof(a)] for a in A]
+    faces = []
+    for i in range(n):
+        j = (i + 1) % m if closed else i + 1
+        for k in range(len(rings[i]) - 1):
+            q = [rings[i][k + 1], rings[i][k], rings[j][k], rings[j][k + 1]]
+            faces.append(q[::-1] if flip else q)
+    emit(mat, faces, M)
+
+def on_lathe(prof, a, k, M):
+    """World position and outward normal of profile point k at azimuth a (for decals)."""
+    P = prof(a); r, y = P[k]; r2, y2 = P[min(k + 1, len(P) - 1)]
+    p = np.array([r * math.cos(a), y, r * math.sin(a), 1.0])
+    t = np.array([(r2 - r) * math.cos(a), y2 - y, (r2 - r) * math.sin(a)])
+    tang = np.array([-math.sin(a), 0, math.cos(a)])
+    nrm = np.cross(t, tang); nrm /= max(np.linalg.norm(nrm), 1e-9)
+    if np.dot(nrm, [math.cos(a), 0, math.sin(a)]) < 0: nrm = -nrm
+    return (M @ p)[:3], M[:3, :3] @ nrm
+
+def decal(mat, pos, nrm, w, h, spin=0.0, lift=0.002, t=0.004):
+    F = frame_to(pos, pos + nrm, (0, 1, 0))
+    F[:3, 1] /= max(np.linalg.norm(F[:3, 1]), 1e-9)
+    box(mat, F @ T(0, lift, 0) @ Ry(spin), w, t, h)
+
 def hair():
-    sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 10, 4, hemi=True)
+    sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 16, 6, hemi=True)
+    sphere("hair", HEAD @ T(0, -0.01, -0.03) @ S(0.98, 0.7, 0.92), 0.108, 16, 6)
+
+def chinstrap():
+    for sx in (+1, -1):
+        beam("leather", HEAD[:3, 3] + np.array([0.098 * sx, 0.0, 0.0]), HEAD[:3, 3] + np.array([0.06 * sx, -0.11, 0.05]), 0.012, 0.005)
+    beam("leather", HEAD[:3, 3] + np.array([0.062, -0.112, 0.05]), HEAD[:3, 3] + np.array([-0.062, -0.112, 0.05]), 0.012, 0.005)
+
+# Stahlhelm M40 profile: dome, then a skirt that is short over the brow and flares out over ears/neck
+def helmet_prof(a):
+    f = max(0.0, math.sin(a)) ** 1.5            # 1 at the front, 0 at sides and back
+    side = abs(math.cos(a)) ** 2                 # 1 over the ears
+    crown = [(0.0, 0.135), (0.05, 0.131), (0.09, 0.118), (0.122, 0.095), (0.142, 0.064), (0.152, 0.03), (0.155, 0.0)]
+    bot = -0.085 + 0.058 * f
+    flare = 0.185 + 0.008 * side - 0.02 * f
+    skirt = [(0.157, bot * 0.45), (0.168 - 0.006 * f, bot * 0.8), (flare, bot)]
+    return crown + skirt
+def helmet_inner(a):
+    P = helmet_prof(a)[-4:]
+    return [(r - 0.006, y) for r, y in P]
+
+def stahlhelm(mat, goggles):
+    HM = T(0, 1.655, -0.004) @ Rx(-0.1) @ S(1.0, 1.0, 1.1)
+    lathe(mat, HM, helmet_prof, 32)
+    lathe(mat, HM, helmet_inner, 32, flip=True)
+    lathe(mat, HM, lambda a: [(helmet_prof(a)[-1][0], helmet_prof(a)[-1][1]), (helmet_prof(a)[-1][0] - 0.006, helmet_prof(a)[-1][1])], 32)
+    for sx in (+1, -1):                          # ventilation lugs
+        p, nv = on_lathe(helmet_prof, math.pi / 2 - sx * 1.25, 4, HM)
+        sphere(mat, T(*(p + nv * 0.003)), 0.009, 8, 4)
+    chinstrap()
+    if goggles:
+        frustum("goggle", HM @ T(0, 0.052, 0), 0.146, 0.147, 0.02, 28, caps=False)
+        for sx in (+1, -1):
+            p, nv = on_lathe(helmet_prof, math.pi / 2 - sx * 0.33, 3, HM)
+            F = frame_to(p, p + nv, (0, 1, 0)); F[:3, 1] /= np.linalg.norm(F[:3, 1])
+            frustum("goggle", F @ T(0, -0.004, 0), 0.031, 0.029, 0.024, 14)
+            frustum("glass", F @ T(0, 0.02, 0), 0.025, 0.025, 0.004, 14)
+        p, nv = on_lathe(helmet_prof, math.pi / 2, 3, HM)
+        box("goggle", frame_to(p, p + nv, (0, 1, 0)) @ S(1, 0.02 / np.linalg.norm(nv), 1) @ T(0, 0.5, 0), 0.03, 1, 0.012)
+    return HM
 
 # 1) Stahlhelm with goggles
 group("hat_stahlhelm")
-box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
-for sx in (+1, -1):
-    beam("leather", (0.10 * sx, 1.655, 0.02), (0.055 * sx, 1.585, 0.10), 0.01, 0.006)
-HM = T(0, 1.655, 0.0) @ Rx(-0.12)
-sphere("helmet", HM @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
-frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
-frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
-for sx in (+1, -1):
-    G = HM @ T(0.045 * sx, 0.05, 0.135) @ Rx(math.pi / 2 - 0.35)
-    frustum("goggle", G, 0.032, 0.03, 0.022, 10)
-    frustum("glass", G @ T(0, 0.022, 0), 0.026, 0.026, 0.004, 10)
-box("goggle", HM @ T(0, 0.05, 0.150) @ Rx(-0.35), 0.03, 0.012, 0.01)
-frustum("goggle", HM @ T(0, 0.035, 0) @ S(1.0, 1.0, 1.08), 0.14, 0.14, 0.018, 12, caps=False)
+stahlhelm("helmet", True)
 
-# 2) Feldmütze (side cap)
+# 6) winter-whitewashed Stahlhelm: worn paint shows the field-grey underneath
+group("hat_winterhelm")
+HM2 = stahlhelm("whelm", False)
+import random as _rh
+_rh.seed(7)
+for i in range(22):
+    a = _rh.uniform(0, 2 * math.pi); k = _rh.choice([3, 4, 5, 6, 7, 8])
+    p, nv = on_lathe(helmet_prof, a, k, HM2)
+    for j in range(3):
+        decal("whelm2", p, nv, _rh.uniform(0.012, 0.028), _rh.uniform(0.006, 0.016), _rh.uniform(0, 3), 0.0008 + 0.0003 * j, 0.002)
+
+# side caps (Feldmütze / Panzer Schiffchen): narrow boat-shaped crown on top of the head, turned-up curtain
+def sidecap(crown, band, button):
+    M = T(0.008, 1.695, 0.002) @ Rz(-0.14) @ S(0.8, 1, 1.12)
+    def body(a):
+        c = abs(math.cos(a))
+        return [(0.01 + 0.012 * c, 0.082), (0.06, 0.068), (0.105, 0.035), (0.122, 0.0)]
+    lathe(crown, M, body, 32)
+    def curtain(a):
+        dip = 0.018 * max(0.0, math.sin(a)) ** 8
+        return [(0.112 + 0.004 * dip / 0.018, 0.046 - dip), (0.127, 0.004), (0.12, -0.004)]
+    lathe(band, M, curtain, 32)
+    lathe(band, M, lambda a: [(0.108, 0.044 - 0.018 * max(0.0, math.sin(a)) ** 8), (0.118, -0.002)], 32, flip=True)
+    if button:
+        p, nv = on_lathe(curtain, math.pi / 2 - 0.3, 1, M)
+        sphere("button", T(*(p + nv * 0.003 + np.array([0, 0.014, 0]))), 0.008, 8, 4)
+
+# 2) Feldmütze
 group("hat_feldmuetze")
 hair()
-frustum("cap", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
-frustum("capdark", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
-sphere("button", T(0.0, 1.725, 0.125), 0.01, 6, 3)
+sidecap("cap", "capdark", True)
 
-# 3) Einheitsfeldmütze M43 (field cap with short visor)
-group("hat_m43")
-hair()
-frustum("cap", T(0, 1.68, 0.0) @ S(1, 1, 1.1), 0.118, 0.13, 0.10, 12)
-frustum("capdark", T(0, 1.675, 0.0) @ S(1, 1, 1.1), 0.121, 0.121, 0.04, 12, caps=False)
-box("cap", T(0, 1.69, 0.155) @ Rx(0.18), 0.17, 0.012, 0.075)
-for sx in (+1, -1):
-    sphere("button", T(0.025 * sx, 1.705, 0.13), 0.009, 6, 3)
-
-# 4) Schirmmütze (peaked cap)
-group("hat_schirm")
-hair()
-frustum("capdark", T(0, 1.68, 0.0) @ S(1, 1, 1.08), 0.116, 0.118, 0.05, 12)
-frustum("cap", T(0, 1.725, 0.0) @ Rx(-0.14) @ S(1, 1, 1.1), 0.118, 0.158, 0.05, 12)
-frustum("cap", T(0, 1.773, 0.005) @ Rx(-0.14) @ S(1, 1, 1.1), 0.158, 0.15, 0.012, 12)
-frustum("visor", T(0, 1.672, 0.10) @ Rx(0.38) @ S(1, 1, 0.62), 0.115, 0.115, 0.01, 12)
-box("cord", T(0, 1.712, 0.128), 0.17, 0.008, 0.008)
-for sx in (+1, -1):
-    sphere("cord", T(0.085 * sx, 1.712, 0.11), 0.008, 6, 3)
-
-# 5) Pelzmütze (winter fur cap with ear flaps)
-group("hat_pelz")
-frustum("fur", T(0, 1.665, 0.0) @ S(1, 1, 1.05), 0.135, 0.13, 0.11, 10)
-sphere("furtop", T(0, 1.77, 0.0) @ S(1, 0.45, 1.05), 0.128, 10, 3, hemi=True)
-box("fur", T(0, 1.70, 0.13) @ Rx(-0.25), 0.2, 0.08, 0.04)
-for sx in (+1, -1):
-    box("fur", T(0.128 * sx, 1.60, 0.0) @ Rz(0.12 * sx), 0.035, 0.12, 0.13)
-box("fur", T(0, 1.63, -0.12), 0.2, 0.09, 0.035)
-
-# 6) winter-whitewashed Stahlhelm
-group("hat_winterhelm")
-HM2 = T(0, 1.655, 0.0) @ Rx(-0.12)
-sphere("whelm", HM2 @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
-frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
-frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
-box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
-
-# 8) wool watch cap
-group("hat_wool")
-frustum("wool", T(0, 1.64, 0.0) @ S(1, 1, 1.06), 0.122, 0.124, 0.09, 12)
-sphere("wool", T(0, 1.73, 0.0) @ S(1, 0.55, 1.06), 0.124, 10, 4, hemi=True)
-frustum("wool", T(0, 1.635, 0.0) @ S(1, 1, 1.06), 0.128, 0.128, 0.035, 12, caps=False)
-
-# 9) black side cap (panzer Schiffchen)
+# 9) black Panzer side cap
 group("hat_schiff")
 hair()
-frustum("capblack", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
-frustum("panzer_c", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
+sidecap("capblack", "panzer_c", True)
+
+# 3) Einheitsfeldmütze M43: tall crown, fold-down flap with two buttons, long soft visor
+group("hat_m43")
+hair()
+M43 = T(0, 1.667, 0.0) @ Rx(-0.05) @ S(1, 1, 1.1)
+lathe("cap", M43, lambda a: [(0.0, 0.118), (0.08, 0.117), (0.118, 0.108), (0.13, 0.085), (0.126, 0.04), (0.121, 0.0)], 32)
+lathe("capdark", M43, lambda a: [(0.128, 0.05 - 0.004 * max(0, math.sin(a))), (0.127, 0.0), (0.121, -0.004)], 32)
+VIS = lambda a: max(0.0, (math.sin(a) - 0.8) / 0.2)
+lathe("cap", M43, lambda a: [(0.124, 0.006), (0.124 + 0.058 * VIS(a) ** 0.6, -0.008 - 0.016 * VIS(a))], 24, math.pi * 0.3, math.pi * 0.7)
+lathe("cap", M43, lambda a: [(0.124 + 0.058 * VIS(a) ** 0.6, -0.014 - 0.016 * VIS(a)), (0.124, 0.0)], 24, math.pi * 0.3, math.pi * 0.7)
+for sx in (+1, -1):
+    p, nv = on_lathe(lambda a: [(0.128, 0.03), (0.127, 0.0)], math.pi / 2 - 0.2 * sx, 0, M43)
+    sphere("button", T(*(p + nv * 0.004)), 0.0085, 8, 4)
+
+# 4) Schirmmütze: band, saddle-shaped top raised at the front, curved black visor, chin cord
+group("hat_schirm")
+hair()
+SC = T(0, 1.668, 0.0) @ S(1, 1, 1.08)
+lathe("capdark", SC, lambda a: [(0.121, 0.048), (0.12, 0.0)], 32)
+def schirm_top(a):
+    lift = 0.045 * max(0.0, math.sin(a)) ** 2 - 0.006 * abs(math.cos(a))
+    return [(0.0, 0.098 + lift * 0.5), (0.1, 0.098 + lift * 0.8), (0.152 + 0.01 * max(0, math.sin(a)), 0.09 + lift), (0.15, 0.078 + lift * 0.8), (0.121, 0.048)]
+lathe("cap", SC, schirm_top, 36)
+lathe("visor", SC, lambda a: [(0.12, 0.004), (0.12 + 0.07 * max(0, math.sin(a)) ** 0.7, -0.03 * max(0, math.sin(a)))], 26, math.pi * 0.17, math.pi * 0.83)
+lathe("visor", SC, lambda a: [(0.12 + 0.07 * max(0, math.sin(a)) ** 0.7, -0.036 * max(0, math.sin(a))), (0.12, -0.002)], 26, math.pi * 0.17, math.pi * 0.83)
+lathe("cord", SC, lambda a: [(0.1245, 0.012), (0.1245, 0.004)], 24, math.pi * 0.2, math.pi * 0.8)
+for sx in (+1, -1):
+    sphere("button", T(*((SC @ np.array([0.124 * math.cos(math.pi / 2 - sx * 0.95), 0.009, 0.124 * math.sin(math.pi / 2 - sx * 0.95), 1]))[:3])), 0.007, 6, 4)
+
+# 5) Pelzmütze: furry crown, folded-up front flap, ear flaps tied up
+group("hat_pelz")
+PM = T(0, 1.655, 0.0) @ S(1, 1, 1.06)
+import random as _rp
+_rp.seed(3)
+NOISE = [_rp.uniform(-1, 1) for _ in range(64)]
+def furry(base):
+    def f(a):
+        k = int((a % (2 * math.pi)) / (2 * math.pi) * 64) % 64
+        return [(r * (1 + 0.04 * NOISE[(k + j * 7) % 64]), y) for j, (r, y) in enumerate(base)]
+    return f
+lathe("fur", PM, furry([(0.0, 0.13), (0.08, 0.128), (0.122, 0.112), (0.14, 0.08), (0.143, 0.03), (0.14, 0.0)]), 32)
+lathe("furtop", PM, lambda a: [(0.0, 0.133), (0.07, 0.132), (0.105, 0.124)], 24)
+lathe("fur", PM, furry([(0.158, 0.075), (0.16, 0.02), (0.145, -0.005)]), 18, math.pi * 0.25, math.pi * 0.75)
+for sx in (+1, -1):
+    sphere("fur", PM @ T(0.143 * sx, 0.075, -0.01) @ Rz(0.25 * sx) @ S(0.28, 0.62, 0.85), 0.075, 12, 6)
+    beam("leather", tuple((PM @ np.array([0.125 * sx, 0.118, 0.0, 1]))[:3]), tuple((PM @ np.array([0.04 * sx, 0.136, 0.0, 1]))[:3]), 0.008, 0.004)
+lathe("fur", PM, furry([(0.15, 0.06), (0.148, 0.0), (0.12, -0.03)]), 24, math.pi * 1.2, math.pi * 1.8)
+
+# 8) wool watch cap: ribbed, folded cuff
+group("hat_wool")
+WM = T(0, 1.635, 0.0) @ S(1, 1, 1.06)
+rib = lambda a, r: r * (1 + 0.025 * (1 if int(a / (2 * math.pi) * 48) % 2 else -1))
+lathe("wool", WM, lambda a: [(0.0, 0.135), (0.07, 0.13), (0.11, 0.11), (rib(a, 0.128), 0.075), (rib(a, 0.126), 0.045)], 48)
+lathe("wool", WM, lambda a: [(rib(a, 0.134), 0.05), (rib(a, 0.135), 0.0), (rib(a, 0.124), -0.008)], 48)
+CREASE = math.cos(math.radians(42))
+def smooth_normals(pos, N, Fn):
+    """Average face normals over shared positions, but only across edges flatter than CREASE."""
+    keys = [tuple(k) for k in np.round(pos * 2000).astype(np.int64)]
+    buckets = {}
+    for i, k in enumerate(keys):
+        buckets.setdefault(k, []).append(i)
+    out = np.zeros_like(pos)
+    for idx in buckets.values():
+        fs = [i // 3 for i in idx]
+        for i in idx:
+            f = i // 3; acc = np.zeros(3)
+            for g in fs:
+                if np.dot(N[f], N[g]) >= CREASE:
+                    acc += Fn[g]
+            n = np.linalg.norm(acc)
+            out[i] = acc / n if n > 1e-12 else N[f]
+    return out.astype(np.float32)
+
+NO_AO = {"skin", "eye", "eyew", "glass", "lip", "brow", "metal", "button"}
+def vertex_ao(pos, mat):
+    """Soft height-based occlusion: darker toward the feet and under the jaw, baked into COLOR_0."""
+    y = pos[:, 1]
+    if mat in NO_AO:
+        f = np.ones_like(y)
+    else:
+        f = 0.7 + 0.3 * np.clip((y - 0.05) / 1.25, 0, 1)
+        f -= 0.08 * np.exp(-((y - 1.47) / 0.04) ** 2)
+    return np.repeat(np.clip(f, 0, 1)[:, None], 3, axis=1).astype(np.float32)
+
 def write_glb(path):
     gltf = {"asset": {"version": "2.0", "generator": "doomsday-soldier-script"},
             "scene": 0, "scenes": [{"nodes": [0]}],
@@ -418,12 +570,14 @@ def write_glb(path):
         mesh = {"name": "m_" + g, "primitives": []}
         for name, lst in mats.items():
             A = np.array(lst, dtype=np.float32)
-            N = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
-            N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
-            pos = A.reshape(-1, 3); nrm = np.repeat(N, 3, axis=0).astype(np.float32)
+            Fn = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
+            N = Fn / np.maximum(np.linalg.norm(Fn, axis=1, keepdims=True), 1e-12)
+            pos = A.reshape(-1, 3)
+            nrm = smooth_normals(pos, N, Fn)
+            col = vertex_ao(pos, name)
             total += len(A)
             prim = {"attributes": {}, "material": matidx[name], "mode": 4}
-            for attr, arr in (("POSITION", pos), ("NORMAL", nrm)):
+            for attr, arr in (("POSITION", pos), ("NORMAL", nrm), ("COLOR_0", col)):
                 off = len(blob); blob += arr.tobytes()
                 while len(blob) % 4: blob += b"\0"
                 gltf["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, "target": 34962})
