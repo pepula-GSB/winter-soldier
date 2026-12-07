@@ -295,7 +295,7 @@ const I18N_EN={
 'Czekamy na pozostałych i na start założyciela.':'Waiting for the others and for the host to start.','Wybierz specjalizację i kliknij „Jestem gotowy”.':'Choose a role and click “I\'m ready”.',
 'Czekamy, aż wszyscy klikną „Jestem gotowy”:':'Waiting for everyone to click “I\'m ready”:','Czekam, aż wybiorą ulepszenie:':'Waiting for upgrade picks:',
 'Trzymajcie linię!':'Hold the line!','żołnierzy.':'soldiers.','Oddział':'Squad','skrzaty silniejsze i szybsze':'gnomes are stronger and faster','Król pokonany!':'King defeated!',
-'Święty Mikołaj pokonany!':'Santa Claus defeated!','Nalot Stukasów!':'Stuka Raid!','jest ranny!':'is wounded!','Rzadka':'Rare','Epicka':'Epic','Legendarna':'Legendary','poziomy':'levels','Szał':'Frenzy','Szał! Wszyscy strzelają 2× szybciej':'Frenzy! Everyone fires 2× faster','Magnes! Wszystkie pierniki lecą do oddziału':'Magnet! All gingerbread flies to the squad','Skrzynia!':'Chest!','Złota skrzynia!':'Golden chest!','otwiera skrzynię':'opens a chest','Złota skrzynia':'Golden chest','Ranny':'Wounded','wraca do walki!':'is back in the fight!','opuścił grę':'left the game',
+'Święty Mikołaj pokonany!':'Santa Claus defeated!','Nalot Stukasów!':'Stuka Raid!','jest ranny!':'is wounded!','Rzadka':'Rare','Epicka':'Epic','Legendarna':'Legendary','obrażeń tej broni':'damage for this weapon','ulepszenie':'upgrade','mocniejsze':'stronger','Szał':'Frenzy','Szał! Wszyscy strzelają 2× szybciej':'Frenzy! Everyone fires 2× faster','Magnes! Wszystkie pierniki lecą do oddziału':'Magnet! All gingerbread flies to the squad','Skrzynia!':'Chest!','Złota skrzynia!':'Golden chest!','otwiera skrzynię':'opens a chest','Złota skrzynia':'Golden chest','Ranny':'Wounded','wraca do walki!':'is back in the fight!','opuścił grę':'left the game',
 'dołącza do oddziału':'joins the squad','poległ. Możecie zwerbować nowego w bunkrze.':'has fallen. You can recruit a new one in the bunker.',
 'uratowany z kosza Krampusa!':'rescued from Krampus\'s basket!','Krampus porwał':'Krampus snatched','Zestrzelcie go!':'Shoot him down!','Krampus porzucił':'Krampus dumped',
 'daleko od oddziału!':'far from the squad!','Krampus wyszedł z lasu. Poluje na:':'Krampus came out of the forest. He is hunting:',
@@ -695,13 +695,14 @@ function reset(){for(const r of rings){r.mode=0;r.m.visible=r.f.visible=false}ri
 const me=()=>S.pl.find(p=>p.id===ME);
 const alive=()=>S.pl.filter(p=>!p.down);
 const NP=()=>Math.max(1,S.pl.length);
-const L=(k,p)=>(p&&p.p[k])||0;
+const L=(k,p)=>p&&p.p[k]?p.p[k]+(p.pq&&p.pq[k]||0):0;
 const dmgMul=p=>1+.15*L('dmg',p),cdMul=p=>1/((1+.1*L('rate',p))*(p.buff>0?1.35:1)*(p.trench>0?1.5:1)*(p.rb?1.15:1)*(S.fz>0?2:1)),magR=p=>2.2*(1+.6*L('mag',p));
 // sanitizers for anything that came over the network
 const cleanName=n=>(typeof n==='string'?n:'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮]/g,'').trim().slice(0,16)||'Żołnierz';
 const GUNS=['kar','mp40','stg'];
 const cleanLook=l=>({hat:HATS.some(h=>l&&h[0]===l.hat)?l.hat:'stahlhelm',uni:UNIS.some(u=>l&&u[0]===l.uni)?l.uni:'mantel',gun:GUNS.includes(l&&l.gun)?l.gun:'kar'});
 const cleanLv=(o,T,max)=>{const r={};if(o&&typeof o==='object')for(const k in o)if(Object.prototype.hasOwnProperty.call(T,k)){const v=Math.max(1,Math.min(max(k),o[k]|0));r[k]=v}return r};
+const cleanQ=(o,T)=>{const r={};if(o&&typeof o==='object')for(const k in T){const v=+o[k];if(v>0&&v<20)r[k]=Math.round(v*100)/100}return r};
 const cleanW=o=>cleanLv(o,WEP,()=>5),cleanP=o=>cleanLv(o,PAS,k=>PAS[k].max);
 // ---------- player model ----------
 const HATS=[['stahlhelm','Stahlhelm'],['feldmuetze','Feldmütze'],['m43','Feldmütze M43'],['schirm','Schirmmütze'],['pelz','Pelzmütze'],['winterhelm','Biały Stahlhelm'],['wool','Wełniana czapka'],['schiff','Czarna furażerka']];
@@ -821,7 +822,7 @@ function krampusAI(e,dt){
  if(d<=.6||e.ct>7){krRelease(e,'porzucony');e.hp=0;e.selfdet=1;e.gone=1}}
 function hurt(p,dmg){if(p.down||p.inv>0||p.carried)return;dmg*=(1-.1*L('armor',p))*(p.trench>0?.5:1);if(p.eb)dmg*=.85;p.hp-=dmg;p.inv=.4;if(!(S.fz>0))S.fzc=0;if(p.hp<=0){p.hp=0;p.down=true;p.rev=0;p.helpT=10;fx('help',r1(p.x),r1(p.z));if(NP()>1)fx('banner',`${p.name} jest ranny!`)}}
 function nearest(rng,pick,o){let best=null,bd=rng*rng;for(const e of S.en){if(e.hp<=0)continue;const dx=e.x-o.x,dz=e.z-o.z,d=dx*dx+dz*dz;if(pick==='fat'){if(d<bd&&(!best||e.hp>best.hp))best=e}else if(d<bd){bd=d;best=e}}return best}
-function shoot(dirA,spd,dmg,pierce,life,o,red=false){const by=o&&o.w?o:null;S.bul.push({x:o.x+Math.sin(dirA)*.4,z:o.z+Math.cos(dirA)*.4,y:(o.y||0)+1.15,vx:Math.sin(dirA)*spd,vz:Math.cos(dirA)*spd,dmg,pierce,l:life,hit:new Set(),by,red,ric:by&&!red?L('ric',by):0});S.shots++}
+function shoot(dirA,spd,dmg,pierce,life,o,red=false){const by=o&&o.w?o:null;S.bul.push({x:o.x+Math.sin(dirA)*.4,z:o.z+Math.cos(dirA)*.4,y:(o.y||0)+1.15,vx:Math.sin(dirA)*spd,vz:Math.cos(dirA)*spd,dmg,pierce,l:life,hit:new Set(),by,red,ric:by&&!red?L('ric',by)|0:0});S.shots++}
 function boom(x,z,rad,dmg,g,by=null){fx('boom',r1(x),r1(z),rad,g?1:0);
  around(x,z,e=>{const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);if(d<rad+e.r){const kb=11*(1-.5*Math.min(1,d/rad))*(e.type==='boss'?.12:e.type==='snow'?.45:1);hit(e,dmg*(1-.4*d/rad),dx/(d||1)*kb,dz/(d||1)*kb,by,true)}},Math.ceil(rad/CS)+1)}
 function kboom(x,z,rad,dmg,src){fx('kboom',r1(x),r1(z),rad);
@@ -855,8 +856,8 @@ function useUlt(p){if(!p||!p.ult||p.ultCd>0||p.down||p.carried||S.state!=='play'
 function ultKey(){const m=me();if(!m||!m.ult)return;if(NET.mode==='client')sendHost({t:'ult'});else useUlt(m)}
 function hurtHelper(dmg){const h=S.h;if(!h||h.inv>0)return;h.hp-=dmg;h.inv=.5;if(h.hp<=0){fx('hdie',r1(h.x),r1(h.z));fx('banner',`${HELP[h.k].n} poległ. Możecie zwerbować nowego w bunkrze.`);S.h=null}}
 // ---------- weapons (per player) ----------
-function weapons(p,dt){const dm=dmgMul(p),cm=cdMul(p);
- for(const k in p.w){const lv=p.w[k]-1,W=WEP[k];p.cd[k]=(p.cd[k]||0)-dt;const aimAt=a=>{p.aim=a;p.aimT=.35};
+function weapons(p,dt){const dm0=dmgMul(p),cm=cdMul(p);
+ for(const k in p.w){const lv=p.w[k]-1,W=WEP[k],dm=dm0*(1+(p.wq&&p.wq[k]||0));p.cd[k]=(p.cd[k]||0)-dt;const aimAt=a=>{p.aim=a;p.aimT=.35};
   if(k==='flame'){const tg=nearest(W.rng[lv],null,p);if(tg){const a=Math.atan2(tg.x-p.x,tg.z-p.z);aimAt(a);p.fla=.15;p.fyaw=a;
     around(p.x,p.z,e=>{const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);if(d<W.rng[lv]+e.r){let da=Math.abs(Math.atan2(dx,dz)-a);if(da>Math.PI)da=2*Math.PI-da;if(da<.45)hit(e,W.dps[lv]*dm*dt/cm,0,0,p)}},3)}
    continue}
@@ -913,7 +914,7 @@ let cbLast=0;function comboUI(){const c=$('combo'),on=(S.state==='play'||S.state
  const b=c.querySelector('b');if(S.cb!==cbLast){b.textContent=S.cb>=5?'x'+S.cb:'';if(S.cb>cbLast){b.style.transform='scale(1.25)';setTimeout(()=>b.style.transform='',90)}cbLast=S.cb}
  c.querySelector('.cbt').style.visibility=S.cb>=5?'visible':'hidden';c.querySelector('.cbt i').style.width=(Math.max(0,Math.min(1,S.cbT/3))*100)+'%';c.querySelector('.fzb span').style.width=(S.fz>0?S.fz/8*100:S.fzc)+'%'}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner.h);banner.h=setTimeout(()=>b.style.opacity=0,2400)}
-const RAR=['','Rzadka','Epicka','Legendarna'];
+const RAR=['','Rzadka','Epicka','Legendarna'],WQ=[0,.12,.25,.45],PQ=[0,.25,.5,.85];
 function card(o){const b=document.createElement('button');b.className='card'+(o.isNew?' new':'')+(o.sel?' sel':'')+(o.rar?' r'+o.rar:'');
  const tt=document.createElement('b');tt.textContent=o.n;const sm=document.createElement('small');sm.textContent=o.tag;const sp=document.createElement('span');sp.textContent=o.d;b.append(tt,sm,sp);b.onclick=()=>o.go();return b}
 let curPg='main';
@@ -947,7 +948,7 @@ function options(p){if(p.ultPick)return Object.keys(ULT).map(k=>({n:ULT[k].n,d:U
  for(const k in PAS){const l=p.p[k]||0;if(l>=PAS[k].max||(!l&&np>=MAXP))continue;o.push({n:PAS[k].n,d:PAS[k].d,tag:l?`Wyposażenie · poziom ${l} → ${l+1}`:'Nowe wyposażenie',isNew:!l,kind:'p',k,room:PAS[k].max-l,go:()=>pick('p',k)})}
  for(let i=o.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[o[i],o[j]]=[o[j],o[i]]}
  const r=o.slice(0,3);const lk=L('luck',p);
- for(const c of r){if(!(c.room>1))continue;const x=Math.random()/(1+.2*lk);const rr=Math.min(c.room-1,x<.03?3:x<.11?2:x<.32?1:0);if(!rr)continue;c.rar=rr;c.tag=c.tag.replace(/→ \d+/,m=>'→ '+(+m.slice(2)+rr))+` · ${RAR[rr]} +${rr+1} poziomy`;c.go=()=>pick(c.kind,c.k,rr+1)}
+ for(const c of r){if(!c.kind)continue;const x=Math.random()/(1+.2*lk);const rr=x<.03?3:x<.11?2:x<.32?1:0;if(!rr)continue;c.rar=rr;c.tag+=c.kind==='w'?` · ${RAR[rr]}: +${Math.round(WQ[rr]*100)}% obrażeń tej broni`:` · ${RAR[rr]}: ulepszenie +${Math.round(PQ[rr]*100)}% mocniejsze`;c.go=()=>pick(c.kind,c.k,rr)}
  if(!r.length)r.push({n:'Kubek grzańca',d:'Leczy 40 HP',tag:'Zapasy',go:()=>pick('m','mug')});return r}
 // chest: 1-3 random level-ups (golden: 5) for the player who opened it
 function openChest(p,c){const r=Math.random(),n=c.g?5:r<.55?1:r<.88?2:3,res=[];
@@ -957,16 +958,16 @@ function openChest(p,c){const r=Math.random(),n=c.g?5:r<.55?1:r<.88?2:3,res=[];
   const[kind,k]=pool[(Math.random()*pool.length)|0];if(kind==='w'){p.w[k]=(p.w[k]||0)+1;res.push([kind,k,p.w[k]])}else{p.p[k]=(p.p[k]||0)+1;if(k==='hp'){p.mhp+=25;p.hp=Math.min(p.mhp,p.hp+40)}res.push([kind,k,p.p[k]])}}
  const maxed=Object.values(p.w).filter(v=>v>=5).length+Object.values(p.p).filter(v=>v>=5).length;if(!p.ult&&!p.ultOff&&maxed>=2){p.ultOff=1;p.ultPick=1;p.pk++;if(S.state!=='level')S.state='level'}
  fx('chest',p.id,r1(c.x),r1(c.z),c.g?1:0,res)}
-function applyPick(p,kind,k,n=1){n=Math.max(1,Math.min(4,n|0||1));if(!p||p.pk<=0)return;if(p.ultPick&&kind!=='u')return;
- if(kind==='w'&&WEP[k]){const l=p.w[k]||0;if(l>=5||(!l&&Object.keys(p.w).length>=MAXW))return;p.w[k]=Math.min(5,l+n)}
- else if(kind==='p'&&PAS[k]){const l=p.p[k]||0;if(l>=PAS[k].max||(!l&&Object.keys(p.p).length>=MAXP))return;const nl=Math.min(PAS[k].max,l+n);for(let i=l;i<nl;i++)if(k==='hp'){p.mhp+=25;p.hp=Math.min(p.mhp,p.hp+40)}p.p[k]=nl}
+function applyPick(p,kind,k,rr=0){rr=Math.max(0,Math.min(3,rr|0));if(!p||p.pk<=0)return;if(p.ultPick&&kind!=='u')return;
+ if(kind==='w'&&WEP[k]){const l=p.w[k]||0;if(l>=5||(!l&&Object.keys(p.w).length>=MAXW))return;p.w[k]=l+1;if(rr){p.wq=p.wq||{};p.wq[k]=Math.round(((p.wq[k]||0)+WQ[rr])*100)/100}}
+ else if(kind==='p'&&PAS[k]){const l=p.p[k]||0;if(l>=PAS[k].max||(!l&&Object.keys(p.p).length>=MAXP))return;p.p[k]=l+1;if(k==='hp'){p.mhp+=25;p.hp=Math.min(p.mhp,p.hp+40)}if(rr){p.pq=p.pq||{};p.pq[k]=Math.round(((p.pq[k]||0)+PQ[rr])*100)/100;if(k==='hp'){p.mhp+=Math.round(25*PQ[rr]);p.hp=Math.min(p.mhp,p.hp+25*PQ[rr])}}}
  else if(kind==='m'){p.hp=Math.min(p.mhp,p.hp+40)}
  else if(kind==='u'&&ULT[k]&&p.ultPick){p.ult=k;p.ultCd=0;p.ultPick=0;p.pk--;p.ps++;return}else return;
  if(p.ultPick)return;p.pk--;p.ps++;
  const maxed=Object.values(p.w).filter(v=>v>=5).length+Object.values(p.p).filter(v=>v>=5).length;
  if(!p.ult&&!p.ultOff&&maxed>=2){p.ultOff=1;p.ultPick=1;p.pk++;if(S.state!=='level')S.state='level'}}
-function pick(kind,k,n=1){$('ovLevel').classList.remove('on');document.activeElement&&document.activeElement.blur();for(const q in K)K[q]=0;
- const m=me();if(NET.mode==='client'){NET.awaitSeq=m?m.ps:0;sendHost({t:'pick',kind,k,n})}else applyPick(m,kind,k,n);wepUI()}
+function pick(kind,k,r=0){$('ovLevel').classList.remove('on');document.activeElement&&document.activeElement.blur();for(const q in K)K[q]=0;
+ const m=me();if(NET.mode==='client'){NET.awaitSeq=m?m.ps:0;sendHost({t:'pick',kind,k,r})}else applyPick(m,kind,k,r);wepUI()}
 function openLevel(){const m=me();if(!m)return;snd('lvl');voice('v_lvl');$('lvTitle').textContent=m.ultPick?'Ultimate odblokowane! Wybierz jedno':`Awans! Poziom ${S.lvl}`;const c=$('lvCards');c.innerHTML='';const op=options(m);op.forEach(o=>c.append(card(o)));const best=Math.max(0,...op.map(o=>o.rar||0));if(best>=2)setTimeout(()=>snd(best>=3?'leg':'rare'),250);$('ovLevel').dataset.u=String(m.ultPick|0);$('ovLevel').classList.add('on');document.activeElement&&document.activeElement.blur()}
 function levelUI(){const m=me(),on=$('ovLevel').classList.contains('on'),w=$('waitMsg');
  if(!m||S.state!=='level'){NET.awaitSeq=null;if(on)$('ovLevel').classList.remove('on');w.style.display='none';return}
@@ -1035,7 +1036,7 @@ function onHostData(conn,d){if(!d||typeof d!=='object')return;const id=conn.peer
  if(!NET.conns.has(id))return;
  const p=S.pl.find(q=>q.id===id);
  if(d.t==='in'&&p&&NET.started){if(!p.down&&!p.carried&&!(p.frz>0)&&(d.tp|0)===(p.tp|0)){p.x=Math.max(-ARENA,Math.min(ARENA,fin(+d.x,p.x)));p.z=Math.max(-ARENA,Math.min(ARENA,fin(+d.z,p.z)));p.y=Math.max(0,Math.min(3,fin(+d.y)));p.yaw=fin(+d.yw);p.moving=!!d.mv;p.dashing=!!d.ds;p.dx=fin(+d.dx);p.dz=fin(+d.dz,1)}}
- else if(d.t==='pick'&&p)applyPick(p,d.kind,d.k,d.n);
+ else if(d.t==='pick'&&p)applyPick(p,d.kind,d.k,d.r);
  else if(d.t==='ult'&&p)useUlt(p);
  else if(d.t==='ready'&&!NET.started){const l=NET.lobby.find(q=>q.id===id);if(l){l.ready=!!d.v;broadcast({t:'lobby',pl:NET.lobby,code:NET.code});renderLobby();snd('pick')}}
  else if(d.t==='role'&&!NET.started){const l=NET.lobby.find(q=>q.id===id);if(l&&ROLES[d.k]){l.role=d.k;broadcast({t:'lobby',pl:NET.lobby,code:NET.code});renderLobby()}}
@@ -1061,7 +1062,7 @@ function onClientData(d){if(!d||typeof d!=='object')return;
 $('bSolo').onclick=startSolo;$('bHost').onclick=hostRoom;
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();joinRoom($('joinIn').value)});
 function snap(){return{t:'st',st:S.state,tm:r1(S.t),sc:Math.floor(S.score),ti:S.tier,lv:S.lvl,xp:Math.floor(S.xp),nd:S.need,k:S.kills,sh:S.shots,bh:S.bh,bn:S.bn||'',
- pl:S.pl.map(p=>({id:p.id,n:p.name,lk:p.look,x:r2(p.x),z:r2(p.z),y:r2(p.y),yw:r2(p.yaw),mv:p.moving?1:0,hp:Math.ceil(p.hp),mh:p.mhp,dn:p.down?1:0,cr:p.carried?1:0,ro:p.role||'',eb:p.eb?1:0,u:p.ult||'',uc:Math.ceil(Math.max(0,p.ultCd)),up:p.ultPick?1:0,tr:p.trench>0?r1(p.trench):0,ps:p.ps|0,fz:p.frz>0?r1(p.frz):0,tp:p.tp|0,rv:r1(p.rev),pk:p.pk,w:p.w,p:p.p,bf:Math.ceil(Math.max(0,p.buff)),am:p.aimT>0?r2(p.aim):null,fl:p.fla>0?r2(p.fyaw):null,iv:p.inv>0?1:0})),
+ pl:S.pl.map(p=>({id:p.id,n:p.name,lk:p.look,x:r2(p.x),z:r2(p.z),y:r2(p.y),yw:r2(p.yaw),mv:p.moving?1:0,hp:Math.ceil(p.hp),mh:p.mhp,dn:p.down?1:0,cr:p.carried?1:0,ro:p.role||'',eb:p.eb?1:0,u:p.ult||'',uc:Math.ceil(Math.max(0,p.ultCd)),up:p.ultPick?1:0,tr:p.trench>0?r1(p.trench):0,ps:p.ps|0,fz:p.frz>0?r1(p.frz):0,tp:p.tp|0,rv:r1(p.rev),pk:p.pk,w:p.w,p:p.p,wq:p.wq||{},pq:p.pq||{},bf:Math.ceil(Math.max(0,p.buff)),am:p.aimT>0?r2(p.aim):null,fl:p.fla>0?r2(p.fyaw):null,iv:p.inv>0?1:0})),
  en:S.en.map(e=>[e.id,TI[e.type],r1(e.x),r1(e.z),e.arm!=null?1:0,e.fl>0?1:0,e.chg!=null?1:0,e.burn>0?1:0,e.el?1:0,e.wu!=null?1:0]),
  bu:S.bul.map(b=>[r1(b.x),r1(b.z),r1(b.y),r1(b.vx),r1(b.vz),b.red?1:0]),mn:S.mines.map(m=>[r1(m.x),r1(m.z)]),sk:S.strikes.map(k=>[k.id,r1(k.x),r1(k.z),k.rad]),
  pr:S.proj.map(p=>p.k==='g'?[0,p.id,r1(p.sx),r1(p.sz),r1(p.tx),r1(p.tz),r2(p.t),p.T,p.rad]:[1,p.id,r1(p.x),r1(p.z),r1(p.y),r1(p.vx),r1(p.vz)]),
@@ -1075,7 +1076,7 @@ function applySnap(d){const prev=S.state;S.state=['play','level','end'].includes
  
  const keep=[];for(const q of arr(d.pl).slice(0,5)){if(!q||typeof q.id!=='string')continue;let p=S.pl.find(x=>x.id===q.id);
   if(!p){p=newPlayer(q.id,'',cleanLook(q.lk),'kar');p.w={};p.x=N(q.x);p.z=N(q.z);if(q.id===ME){p.x=N(q.x);p.z=N(q.z)}}
-  p.name=cleanName(q.n);p.look=cleanLook(q.lk);p.hp=N(q.hp);p.mhp=Math.max(1,N(q.mh));p.down=!!q.dn;p.rev=N(q.rv);p.pk=N(q.pk)|0;p.w=cleanW(q.w);p.p=cleanP(q.p);p.buff=N(q.bf);
+  p.name=cleanName(q.n);p.look=cleanLook(q.lk);p.hp=N(q.hp);p.mhp=Math.max(1,N(q.mh));p.down=!!q.dn;p.rev=N(q.rv);p.pk=N(q.pk)|0;p.w=cleanW(q.w);p.p=cleanP(q.p);p.wq=cleanQ(q.wq,WEP);p.pq=cleanQ(q.pq,PAS);p.buff=N(q.bf);
   p.aim=N(q.am);p.aimT=q.am!=null?.25:0;p.fyaw=N(q.fl);p.fla=q.fl!=null?.2:0;p.iv=!!q.iv;
   p.carried=q.cr?1:0;p.role=ROLES[q.ro]?q.ro:null;p.eb=!!q.eb;p.ult=ULT[q.u]?q.u:null;p.ultCd=N(q.uc);p.ultPick=q.up?1:0;p.trench=N(q.tr);p.ps=N(q.ps)|0;p.frz=Math.max(0,N(q.fz));
   if(q.id!==ME){p.x=N(q.x);p.z=N(q.z);p.y=N(q.y);p.yaw=N(q.yw);p.moving=!!q.mv}
