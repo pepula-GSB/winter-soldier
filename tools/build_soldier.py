@@ -9,10 +9,11 @@ MATS = {
     "trouser": ((0x55, 0x5c, 0x4e), 0.0, 0.85),
     "helmet":  ((0x4b, 0x52, 0x45), 0.2, 0.6),
     "boots":   ((0x1b, 0x1b, 0x1b), 0.0, 0.45),
+    "sole":    ((0x0e, 0x0e, 0x0e), 0.0, 0.7),
     "leather": ((0x26, 0x1d, 0x16), 0.0, 0.55),
     "skin":    ((0xe0, 0xb8, 0x96), 0.0, 0.8),
     "wood":    ((0x7a, 0x4a, 0x24), 0.0, 0.6),
-    "metal":   ((0x2c, 0x2c, 0x2e), 0.8, 0.4),
+    "metal":   ((0x3c, 0x3e, 0x42), 0.55, 0.45),
     "button":  ((0x9a, 0x9a, 0x88), 0.7, 0.4),
     "canister":((0x5a, 0x60, 0x4f), 0.4, 0.55),
     "canvas":  ((0x8a, 0x80, 0x60), 0.0, 0.9),
@@ -50,7 +51,23 @@ MATS = {
     "santa":   ((0xc0, 0x1e, 0x2a), 0.0, 0.9),
     "wool":    ((0x6a, 0x6e, 0x72), 0.0, 1.0),
     "capblack":((0x1e, 0x1f, 0x21), 0.0, 0.9),
+    "bakelite":((0x3a, 0x2a, 0x22), 0.1, 0.5),
+    "pea":     ((0xff, 0xff, 0xff), 0.0, 0.95),
+    "pea_c":   ((0x4a, 0x34, 0x2a), 0.0, 0.95),
+    "sumpf":   ((0xff, 0xff, 0xff), 0.0, 0.95),
+    "sumpf_c": ((0x5a, 0x5e, 0x34), 0.0, 0.95),
+    "metal2":  ((0x25, 0x27, 0x2a), 0.6, 0.4),
+    "phos":    ((0x4e, 0x52, 0x57), 0.45, 0.55),
+    "woodL":   ((0x8c, 0x5a, 0x2c), 0.0, 0.55),
+    "grain":   ((0x6b, 0x40, 0x1e), 0.0, 0.6),
+    "wood2":   ((0x5c, 0x36, 0x1a), 0.0, 0.6),
 }
+import os
+# textured materials: name -> (image path, metres covered by one tile horizontally)
+_TD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "tex")
+# name -> (image, metres per tile horizontally, height/width of the image, glTF wrap mode)
+TEX = {"pea": (os.path.join(_TD, "erbsentarn.jpg"), 0.6, 704 / 512, 33648),        # mirrored repeat
+       "sumpf": (os.path.join(_TD, "sumpftarn.jpg"), 0.5, 462 / 512, 10497)}       # seamless tile, plain repeat
 tris = {}  # group -> material -> list of (3,3) arrays
 CUR = "base"
 def group(name):
@@ -147,6 +164,29 @@ def beam(mat, p0, p1, w, d, up=(0, 0, 1)):
 
 def lerp(a, b, t): return tuple(np.array(a) + (np.array(b) - np.array(a)) * t)
 
+# ---------- articulated legs ----------
+# Leg geometry goes into sub-groups "<group>/legL" (thigh, pivot at the hip) and
+# "<group>/legL/shin" (pivot at the knee); L = +x side. write_glb turns them into child nodes.
+HIP_X, HIP_Y, KNEE_Y = 0.095, 0.84, 0.46
+class leg:
+    def __init__(self, sx, part="thigh"): self.tag = "/leg" + ("L" if sx > 0 else "R") + ("/shin" if part == "shin" else "")
+    def __enter__(self):
+        global CUR
+        self.prev = CUR; CUR = CUR + self.tag
+    def __exit__(self, *a):
+        global CUR
+        CUR = self.prev
+def leg_tube(mat, sx, y0, y1, r0, r1, n=8):
+    """Vertical trouser tube on one leg, split at the knee into shin and thigh parts."""
+    rr = lambda y: r0 + (r1 - r0) * (y - y0) / (y1 - y0)
+    if y0 < KNEE_Y:
+        b = min(y1, KNEE_Y)
+        with leg(sx, "shin"): frustum(mat, T(HIP_X * sx, y0, 0.0), rr(y0), rr(b), b - y0, n)
+    if y1 > KNEE_Y:
+        a = max(y0, KNEE_Y)
+        with leg(sx): frustum(mat, T(HIP_X * sx, a, 0.0), rr(a), rr(y1), y1 - a, n)
+        with leg(sx): sphere(mat, T(HIP_X * sx, KNEE_Y, 0.0), rr(KNEE_Y) * 0.98, n, 4)   # knee cap fills the gap when bent
+
 
 # ======================================================================
 # Character faces +Z, ~1.8 m, origin at feet. Parts are grouped into nodes:
@@ -154,33 +194,37 @@ def lerp(a, b, t): return tuple(np.array(a) + (np.array(b) - np.array(a)) * t)
 ZS = 0.78
 HEAD = T(0, 1.635, 0.015)
 
+def boot_loft(mat, x, secs, round_=0.85, n=14):
+    """Loft of rounded-rectangle rings along +Z. secs: (z, y_bottom, y_top, width)."""
+    rings = []
+    for z, yb, yt, w in secs:
+        cy, hy, hx = (yb + yt) / 2, (yt - yb) / 2, w / 2
+        ring = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            c, s_ = math.cos(a), math.sin(a)
+            # superellipse: round_=0 -> box, larger -> rounder
+            e = 2 / (2 + 6 * (1 - round_)) if round_ > 0 else 0.15
+            px = hx * math.copysign(abs(c) ** e, c); py = hy * math.copysign(abs(s_) ** e, s_)
+            ring.append(np.array([x + px, cy + py, z]))
+        rings.append(ring)
+    for r0, r1 in zip(rings, rings[1:]):
+        emit(mat, [[r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]] for k in range(n)], np.eye(4))
+    emit(mat, [rings[0][::-1]], np.eye(4)); emit(mat, [rings[-1]], np.eye(4))
+
 # ---------------- BASE ----------------
 group("base")
 for sx in (+1, -1):
     x = 0.095 * sx
-    frustum("boots", T(x, 0.0, 0.0), 0.072, 0.068, 0.40, 8)
-    box("boots", T(x, 0.04, 0.06), 0.11, 0.08, 0.24)
-    box("boots", T(x, 0.012, 0.165), 0.10, 0.024, 0.05)
-# belt, pouches, Y-straps
-frustum("leather", T(0, 0.97, 0) @ S(1, 1, ZS), 0.212, 0.212, 0.055, 10, caps=False)
-box("metal", T(0, 0.997, 0.168), 0.06, 0.045, 0.01)
-for sx in (+1, -1):
-    for k in range(3):
-        box("leather", T(sx * (0.075 + k * 0.042), 0.985, 0.165 - k * 0.012) @ Ry(-0.25 * sx * k), 0.038, 0.07, 0.04)
-    beam("leather", (0.10 * sx, 1.00, 0.165), (0.12 * sx, 1.43, 0.11), 0.03, 0.012)
-    beam("leather", (0.12 * sx, 1.43, 0.11), (0.12 * sx, 1.47, -0.05), 0.03, 0.012, up=(0, 1, 0))
-    beam("leather", (0.12 * sx, 1.47, -0.05), (0.04 * sx, 1.15, -0.165), 0.03, 0.012)
-# kit
-box("canvas", T(-0.20, 0.86, -0.06) @ Ry(0.3), 0.06, 0.17, 0.22)
-sphere("canister", T(-0.21, 0.83, -0.16) @ S(0.75, 1.2, 1.0), 0.06, 8, 5)
-frustum("leather", T(-0.21, 0.88, -0.16), 0.025, 0.025, 0.03, 6)
-CM = T(0.10, 0.70, -0.21) @ Rz(0.18)
-frustum("canister", CM, 0.052, 0.052, 0.30, 10)
-for k in range(4):
-    frustum("canister", CM @ T(0, 0.05 + k * 0.065, 0), 0.058, 0.058, 0.018, 10)
-frustum("canister", CM @ T(0, 0.30, 0), 0.056, 0.03, 0.025, 10)
-box("leather", T(0.19, 0.83, -0.10) @ Ry(-0.4), 0.03, 0.20, 0.14)
-beam("wood", (0.19, 0.93, -0.10), (0.19, 1.08, -0.11), 0.025, 0.025)
+    with leg(sx, "shin"):
+        # Marschstiefel: shaft flaring out to the top, rounded toe, separate heel block and sole
+        frustum("boots", T(x, 0.09, -0.005) @ S(1, 1, 1.12), 0.066, 0.072, 0.315, 12)
+        boot_loft("boots", x, [(-0.074, .032, .13, .082), (-0.05, .032, .17, .106), (0.0, .028, .15, .112), (0.05, .022, .115, .114),
+                              (0.10, .020, .088, .110), (0.145, .020, .068, .100), (0.178, .022, .054, .084), (0.198, .028, .044, .056)])
+        boot_loft("sole", x, [(-0.078, 0.0, .034, .086), (-0.022, 0.0, .034, .092)], 0.0)                         # heel block
+        boot_loft("sole", x, [(-0.024, .016, .032, .094), (0.035, .008, .026, .112)], 0.0)                        # waist/arch
+        boot_loft("sole", x, [(0.03, 0.0, .024, .114), (0.10, 0.0, .024, .12), (0.15, 0.0, .024, .108),
+                              (0.185, 0.002, .026, .088), (0.205, 0.006, .03, .054)], 0.0)                     # forefoot sole
 # neck + head
 frustum("skin", T(0, 1.46, 0.0), 0.052, 0.05, 0.10, 8)
 sphere("skin", HEAD @ S(0.95, 1.08, 1.0), 0.105, 10, 7)
@@ -193,55 +237,276 @@ box("skin", HEAD @ T(0, -0.085, 0.045), 0.10, 0.04, 0.10)
 group("gun_kar")
 BUTT = np.array([-0.20, 1.06, -0.04]); MUZZ = np.array([-0.07, 1.20, 1.03]); D = MUZZ - BUTT
 UPV = (0, 1, 0); U = np.array(UPV, float)
-pt = lambda t, up=0.0, side=0.0: tuple(BUTT + D * t + U * up + np.array([side, 0, 0]))
-beam("wood", pt(0.00), pt(0.22), 0.045, 0.12, UPV)
-beam("wood", pt(0.22), pt(0.32, 0.01), 0.040, 0.06, UPV)
-beam("wood", pt(0.32, 0.01), pt(0.80, 0.015), 0.042, 0.055, UPV)
-box("metal", frame_to(pt(0.00), pt(0.012), UPV) @ T(0, 0.5, 0), 0.047, 1, 0.122)
-limb("metal", pt(0.30, 0.045), pt(1.0, 0.03), 0.013, 0.011, 6, up=UPV)
-limb("metal", pt(0.30, 0.045), pt(0.42, 0.045), 0.02, 0.02, 6, up=UPV)
-beam("metal", pt(0.37, 0.05), pt(0.37, 0.04, 0.06), 0.012, 0.012, UPV)
-sphere("metal", T(*pt(0.37, 0.04, 0.065)), 0.013, 6, 4)
-beam("metal", pt(0.30, -0.035), pt(0.36, -0.035), 0.01, 0.025, UPV)
-for t in (0.55, 0.79):
-    limb("metal", pt(t, 0.01), pt(t + 0.02, 0.01), 0.032, 0.032, 8, up=UPV)
-beam("leather", pt(0.12, -0.07), pt(0.62, -0.04), 0.006, 0.02, UPV)
-sphere("metal", T(*pt(1.0, 0.055)), 0.008, 4, 3)
+AXN = D / np.linalg.norm(D); SIDE = np.cross(U, AXN); SIDE /= np.linalg.norm(SIDE); UP2 = np.cross(AXN, SIDE)
+pt = lambda t, up=0.0, side=0.0: tuple(BUTT + D * t + UP2 * up + SIDE * side)
+
+def silhouette(mat, samples, bevel=0.3):
+    """Extruded side profile along the gun axis with chamfered edges. samples: (t, top, bottom, width)."""
+    def ring(t, a, b, w):
+        c = min(bevel * (a - b), w * 0.32)
+        uv = [(-w / 2, a - c), (-w * 0.5 + c, a), (w * 0.5 - c, a), (w / 2, a - c),
+              (w / 2, b + c), (w * 0.5 - c, b), (-w * 0.5 + c, b), (-w / 2, b + c)]
+        return [np.array(pt(t, u, sd)) for sd, u in uv]
+    rings = [ring(*sm) for sm in samples]
+    for r0, r1 in zip(rings, rings[1:]):
+        n = len(r0)
+        emit(mat, [[r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]] for k in range(n)], np.eye(4))
+    emit(mat, [rings[0][::-1]], np.eye(4)); emit(mat, [rings[-1]], np.eye(4))
+
+def tube(mat, t0, t1, up, r0, r1=None, n=8, side=0.0):
+    limb(mat, pt(t0, up, side), pt(t1, up, side), r0, r1 if r1 is not None else r0, n, up=UPV)
+
+def block(mat, t0, t1, up0, up1, w, side=0.0):
+    silhouette(mat, [(t0, up1, up0, w), (t1, up1, up0, w)]) if side == 0 else beam(mat, pt(t0, (up0 + up1) / 2, side), pt(t1, (up0 + up1) / 2, side), w, up1 - up0, tuple(UP2))
+
+# stock: butt with comb and toe, slim wrist, semi pistol grip, forestock to the nose cap
+silhouette("wood", [(0.00, 0.036, -0.1, 0.044), (0.03, 0.038, -0.096, 0.046), (0.09, 0.033, -0.084, 0.046), (0.15, 0.024, -0.068, 0.044),
+                    (0.21, 0.016, -0.046, 0.038), (0.25, 0.013, -0.036, 0.034), (0.262, 0.014, -0.06, 0.034),
+                    (0.285, 0.016, -0.078, 0.034), (0.302, 0.018, -0.045, 0.038), (0.335, 0.024, -0.036, 0.044),
+                    (0.45, 0.024, -0.032, 0.042), (0.62, 0.022, -0.026, 0.038), (0.85, 0.02, -0.02, 0.034), (0.885, 0.02, -0.018, 0.032)])
+silhouette("wood", [(0.50, 0.044, 0.024, 0.03), (0.60, 0.046, 0.022, 0.03), (0.80, 0.042, 0.02, 0.028)], 0.45)   # upper handguard
+silhouette("metal2", [(-0.006, 0.037, -0.101, 0.046), (0.006, 0.037, -0.101, 0.046)], 0.2)                     # butt plate
+for sd in (-1, 1):                                                                                                # stock disc
+    frustum("metal", frame_to(pt(0.07, -0.03, sd * 0.022), pt(0.07, -0.03, sd * 0.026), tuple(AXN)), 0.016, 0.016, 1.0, 10)
+silhouette("metal2", [(0.20, -0.045, -0.07, 0.012), (0.23, -0.04, -0.062, 0.012)], 0.2)                          # rear sling slot plate
+# action
+tube("metal", 0.30, 0.335, 0.04, 0.021, n=12)        # rear receiver ring
+tube("metal", 0.335, 0.40, 0.043, 0.016, n=12)       # bolt body
+tube("metal", 0.40, 0.45, 0.04, 0.021, n=12)         # front receiver ring
+tube("metal2", 0.285, 0.30, 0.04, 0.014, n=10)       # bolt shroud
+beam("metal2", pt(0.29, 0.054), pt(0.27, 0.06), 0.006, 0.014, tuple(UP2))   # safety lever
+beam("metal", pt(0.325, 0.045, 0.012), pt(0.325, 0.04, 0.05), 0.011, 0.011, tuple(UP2))     # bolt handle out...
+beam("metal", pt(0.325, 0.04, 0.05), pt(0.315, 0.0, 0.062), 0.011, 0.011, tuple(UP2))       # ...turned down
+sphere("metal", T(*pt(0.313, -0.008, 0.064)) @ S(1, 1.3, 1), 0.014, 10, 6)                  # pear knob
+silhouette("metal2", [(0.34, -0.03, -0.042, 0.036), (0.40, -0.03, -0.042, 0.036)], 0.2)      # floorplate
+beam("metal2", pt(0.30, -0.03), pt(0.30, -0.055), 0.008, 0.008, tuple(AXN))                  # trigger guard
+beam("metal2", pt(0.30, -0.055), pt(0.335, -0.058), 0.008, 0.008, tuple(AXN))
+beam("metal2", pt(0.335, -0.058), pt(0.345, -0.035), 0.008, 0.008, tuple(AXN))
+beam("metal2", pt(0.318, -0.03), pt(0.312, -0.05), 0.006, 0.004, tuple(AXN))                 # trigger
+# barrel, bands, sights
+tube("metal2", 0.45, 0.62, 0.036, 0.0135, 0.0125, n=10)
+tube("metal2", 0.62, 1.0, 0.035, 0.0118, 0.0108, n=10)
+silhouette("metal", [(0.47, 0.062, 0.03, 0.024), (0.51, 0.058, 0.03, 0.022)], 0.4)          # rear sight base
+beam("metal", pt(0.47, 0.065), pt(0.53, 0.062), 0.02, 0.006, tuple(UP2))                    # rear sight leaf
+for t, w in ((0.66, 0.05), (0.80, 0.048)):                                                   # barrel bands
+    silhouette("metal", [(t, 0.05, -0.026, w), (t + 0.022, 0.048, -0.024, w - 0.002)], 0.35)
+sphere("metal", T(*pt(0.67, -0.032)), 0.008, 6, 4)                                           # sling swivel
+silhouette("metal", [(0.885, 0.05, -0.022, 0.036), (0.92, 0.046, -0.02, 0.034)], 0.4)       # nose cap
+block("metal2", 0.89, 0.93, -0.024, -0.012, 0.012)                                           # bayonet lug
+tube("metal", 0.80, 0.975, -0.004, 0.004, n=6)                                               # cleaning rod
+silhouette("metal", [(0.965, 0.058, 0.03, 0.03), (0.995, 0.058, 0.03, 0.03)], 0.5)          # front sight base
+for sd in (-1, 1):                                                                            # front sight hood
+    beam("metal", pt(0.965, 0.058, sd * 0.016), pt(0.998, 0.058, sd * 0.016), 0.004, 0.03, tuple(UP2))
+beam("metal", pt(0.965, 0.078), pt(0.998, 0.078), 0.034, 0.004, tuple(UP2))
+block("metal2", 0.975, 0.99, 0.055, 0.07, 0.004)
+tube("metal", 0.995, 1.01, 0.035, 0.0135, n=10)                                              # muzzle crown
+beam("leather", pt(0.15, -0.088), pt(0.665, -0.04), 0.006, 0.022, tuple(UP2))                # sling
 R_HAND = np.array(pt(0.27, -0.01, -0.01)); L_HAND = np.array(pt(0.60, -0.01, 0.0))
 
-# MP40: folding metal stock, receiver tube, straight magazine, short barrel
+# MP40: folding steel stock, receiver tube, bakelite grip and housing, long straight magazine, barrel rest
 group("gun_mp40")
-beam("metal", pt(0.02, 0.0), pt(0.20, 0.03), 0.012, 0.012, UPV)
-beam("metal", pt(0.02, -0.06), pt(0.20, 0.0), 0.012, 0.012, UPV)
-box("metal", frame_to(pt(0.01, -0.07), pt(0.01, 0.01), UPV) @ T(0, 0.5, 0), 0.04, 1, 0.02)
-limb("metal", pt(0.20, 0.03), pt(0.58, 0.03), 0.026, 0.026, 8, up=UPV)
-beam("leather", pt(0.24, 0.0), pt(0.27, -0.12), 0.03, 0.05, UPV)
-beam("metal", pt(0.36, 0.0), pt(0.36, -0.06), 0.032, 0.05, UPV)
-beam("metal", pt(0.37, -0.06), pt(0.39, -0.27), 0.024, 0.032, UPV)
-limb("metal", pt(0.58, 0.03), pt(0.76, 0.03), 0.012, 0.012, 6, up=UPV)
-beam("metal", pt(0.60, 0.0), pt(0.64, 0.0), 0.02, 0.02, UPV)
-sphere("metal", T(*pt(0.55, 0.065)), 0.012, 6, 4)
+for sd in (-0.017, 0.017):
+    beam("metal", pt(0.05, 0.0, sd), pt(0.215, 0.028, sd), 0.011, 0.011, tuple(UP2))
+    beam("metal", pt(0.05, -0.078, sd), pt(0.215, -0.004, sd), 0.011, 0.011, tuple(UP2))
+silhouette("metal2", [(0.03, 0.014, -0.094, 0.052), (0.05, 0.014, -0.094, 0.052)], 0.25)          # butt plate
+frustum("metal2", frame_to(pt(0.215, 0.012, -0.03), pt(0.215, 0.012, 0.03), tuple(AXN)), 0.014, 0.014, 1.0, 10)  # stock hinge
+tube("metal", 0.20, 0.585, 0.03, 0.026, n=14)
+tube("metal2", 0.195, 0.21, 0.03, 0.024, n=14)                                                     # end cap
+for t in (0.25, 0.30, 0.35):
+    tube("metal2", t, t + 0.035, 0.03, 0.0272, n=14)                                               # receiver grooves
+silhouette("bakelite", [(0.22, 0.012, -0.022, 0.042), (0.46, 0.012, -0.022, 0.042)], 0.3)          # lower frame
+silhouette("bakelite", [(0.245, -0.022, -0.022, 0.036), (0.25, -0.03, -0.128, 0.036), (0.30, -0.025, -0.122, 0.036), (0.305, -0.022, -0.022, 0.036)], 0.35)
+for k in range(4):
+    block("wood2", 0.255 + k * 0.012, 0.26 + k * 0.012, -0.11, -0.04, 0.038)                       # grip grooves
+beam("metal2", pt(0.305, -0.022), pt(0.31, -0.045), 0.008, 0.008, tuple(AXN))                      # trigger guard
+beam("metal2", pt(0.31, -0.045), pt(0.37, -0.045), 0.008, 0.008, tuple(AXN))
+beam("metal2", pt(0.37, -0.045), pt(0.375, -0.022), 0.008, 0.008, tuple(AXN))
+beam("metal2", pt(0.33, -0.022), pt(0.325, -0.04), 0.006, 0.004, tuple(AXN))
+silhouette("metal", [(0.385, -0.018, -0.085, 0.05), (0.455, -0.018, -0.085, 0.05)], 0.2)           # magazine housing
+for k in range(5):
+    block("metal2", 0.39 + k * 0.013, 0.396 + k * 0.013, -0.082, -0.022, 0.052)
+silhouette("metal2", [(0.398, -0.085, -0.31, 0.03), (0.442, -0.085, -0.31, 0.03)], 0.15)           # magazine
+for k in range(4):
+    block("metal", 0.40, 0.44, -0.12 - k * 0.045, -0.114 - k * 0.045, 0.032)
+silhouette("metal", [(0.392, -0.30, -0.322, 0.034), (0.448, -0.30, -0.322, 0.034)], 0.3)
+beam("metal", pt(0.43, 0.045, 0.02), pt(0.43, 0.045, 0.05), 0.012, 0.012, tuple(UP2))              # cocking knob
+sphere("metal", T(*pt(0.43, 0.045, 0.053)), 0.011, 8, 5)
+tube("metal2", 0.585, 0.78, 0.03, 0.012, n=10)
+tube("metal", 0.585, 0.62, 0.03, 0.017, n=10)                                                      # barrel nut
+silhouette("bakelite", [(0.61, 0.026, 0.0, 0.026), (0.67, 0.026, 0.002, 0.026)], 0.3)             # barrel rest
+tube("metal", 0.755, 0.785, 0.03, 0.018, n=12)                                                     # front sight hood
+block("metal2", 0.765, 0.78, 0.04, 0.064, 0.008)
+silhouette("metal", [(0.50, 0.054, 0.04, 0.02), (0.535, 0.054, 0.04, 0.02)], 0.4)                  # rear sight
+beam("metal", pt(0.505, 0.054), pt(0.53, 0.07), 0.018, 0.004, tuple(UP2))
 
-# StG 44: wooden butt, boxy receiver, curved magazine, ribbed handguard
+# StG 44, traced from a side photo: d = metres from the butt plate, u = metres above the bore line
 group("gun_stg")
-beam("wood", pt(0.00), pt(0.22, 0.02), 0.04, 0.10, UPV)
-box("metal", frame_to(pt(0.00), pt(0.012), UPV) @ T(0, 0.5, 0), 0.042, 1, 0.102)
-beam("metal", pt(0.22, 0.03), pt(0.56, 0.035), 0.05, 0.075, UPV)
-beam("wood", pt(0.25, -0.01), pt(0.28, -0.13), 0.03, 0.05, UPV)
-beam("metal", pt(0.40, -0.01), pt(0.43, -0.13), 0.034, 0.06, UPV)
-beam("metal", pt(0.43, -0.13), pt(0.48, -0.26), 0.032, 0.058, UPV)
-beam("metal", pt(0.56, 0.03), pt(0.74, 0.03), 0.04, 0.05, UPV)
-for t in (0.59, 0.64, 0.69):
-    limb("metal", pt(t, 0.03), pt(t + 0.012, 0.03), 0.03, 0.03, 8, up=UPV)
-limb("metal", pt(0.74, 0.035), pt(0.92, 0.035), 0.011, 0.011, 6, up=UPV)
-beam("metal", pt(0.86, 0.04), pt(0.86, 0.09), 0.012, 0.01, UPV)
-beam("metal", pt(0.30, 0.07), pt(0.34, 0.09), 0.012, 0.03, UPV)
+OFF = 0.03                                     # raise the rifle so the right hand sits on the pistol grip
+def SD(mat, samples, bevel=0.3):
+    silhouette(mat, [(d / 1.08, a + OFF, b + OFF, w) for d, a, b, w in samples], bevel)
+def TB(mat, d0, d1, u, r0, r1=None, n=10):
+    tube(mat, d0 / 1.08, d1 / 1.08, u + OFF, r0, r1, n)
+def PD(d, u, sd=0.0):
+    return np.array(pt(d / 1.08, u + OFF, sd))
+# stock: dips slightly along the top, deep heel, metal heel plate
+SD("woodL", [(0.008, 0.02, -0.118, 0.046), (0.03, 0.021, -0.122, 0.05), (0.07, 0.02, -0.105, 0.05), (0.11, 0.019, -0.085, 0.049),
+             (0.15, 0.018, -0.066, 0.047), (0.19, 0.022, -0.048, 0.045), (0.207, 0.026, -0.042, 0.044)], 0.4)
+SD("metal2", [(0.0, 0.021, -0.124, 0.05), (0.008, 0.021, -0.124, 0.05)], 0.25)
+SD("metal2", [(0.008, -0.1, -0.124, 0.05), (0.045, -0.104, -0.12, 0.05)], 0.2)                 # heel plate tang
+for sd in (-1, 1):
+    c = PD(0.1, -0.045, sd * 0.0255)
+    F = frame_to(c, c + SIDE * sd * 0.003, tuple(AXN)); F[:3, 1] /= np.linalg.norm(F[:3, 1]) / 0.003
+    box("metal2", F @ T(0, 0.5, 0), 0.05, 1.0, 0.026)                                         # sling slot plate
+    box("metal", F @ T(0, 1.2, 0), 0.024, 0.6, 0.006)
+# receiver: rear ferrule, upper housing, lower trigger housing
+SD("metal2", [(0.205, 0.032, -0.04, 0.05), (0.228, 0.032, -0.04, 0.05)], 0.3)
+SD("phos", [(0.226, 0.031, -0.037, 0.046), (0.45, 0.031, -0.034, 0.046), (0.57, 0.031, -0.026, 0.044)], 0.35)
+SD("phos", [(0.30, -0.03, -0.06, 0.04), (0.36, -0.03, -0.075, 0.04), (0.45, -0.03, -0.08, 0.042), (0.47, -0.03, -0.075, 0.044)], 0.25)
+for d0, d1, u0, u1 in ((0.25, 0.34, 0.002, 0.008), (0.36, 0.45, 0.005, 0.011), (0.37, 0.45, -0.045, -0.04), (0.47, 0.55, 0.0, 0.006)):
+    for sd in (-1, 1):                                                                         # stamped ribs
+        beam("metal2", PD(d0, u0, sd * 0.0235), PD(d1, u0, sd * 0.0235), 0.002, u1 - u0, tuple(UP2))
+SD("metal2", [(0.38, 0.0, -0.025, 0.048), (0.43, 0.0, -0.025, 0.048)], 0.2)                    # ejection port cover
+beam("metal", PD(0.55, 0.012, 0.022), PD(0.55, 0.014, 0.045), 0.01, 0.01, tuple(UP2))         # charging handle
+sphere("metal", T(*PD(0.55, 0.014, 0.047)), 0.008, 6, 4)
+# pistol grip (raked back) and trigger guard
+SD("bakelite", [(0.282, -0.14, -0.172, 0.036), (0.292, -0.11, -0.18, 0.04), (0.315, -0.085, -0.182, 0.04), (0.33, -0.07, -0.16, 0.04), (0.345, -0.065, -0.122, 0.038), (0.36, -0.062, -0.08, 0.036)], 0.4)
+for k in range(4):
+    for sd in (-1, 1):
+        beam("metal2", PD(0.298 + k * 0.009, -0.1, sd * 0.0205), PD(0.304 + k * 0.009, -0.165, sd * 0.0205), 0.002, 0.003, tuple(UP2))
+for a, b in (((0.362, -0.075), (0.366, -0.091)), ((0.366, -0.091), (0.41, -0.091)), ((0.41, -0.091), (0.42, -0.078))):
+    beam("metal2", PD(*a), PD(*b), 0.007, 0.007, tuple(AXN))
+beam("metal2", PD(0.388, -0.078), PD(0.382, -0.088), 0.005, 0.004, tuple(AXN))                # trigger
+# magazine housing and straight-ish 30-round magazine with a slight forward curve
+SD("phos", [(0.45, -0.026, -0.078, 0.05), (0.555, -0.026, -0.078, 0.05)], 0.2)
+MAGC = [(0.503 + 0.048 * (k / 8) ** 1.4, -0.078 - 0.17 * (k / 8)) for k in range(9)]
+def loft_box(P, depth, width, mat):
+    """Loft a rectangular section along world points P (depth measured along the gun axis plane)."""
+    rings = []
+    for k, c in enumerate(P):
+        a_ = P[max(k - 1, 0)]; b_ = P[min(k + 1, len(P) - 1)]
+        tg = (b_ - a_) / np.linalg.norm(b_ - a_)
+        nr = np.cross(tg, SIDE); nr /= np.linalg.norm(nr)
+        if np.dot(nr, AXN) < 0: nr = -nr
+        rings.append([c + nr * depth / 2 + SIDE * width / 2, c + nr * depth / 2 - SIDE * width / 2,
+                      c - nr * depth / 2 - SIDE * width / 2, c - nr * depth / 2 + SIDE * width / 2])
+    for r0, r1 in zip(rings, rings[1:]):
+        emit(mat, [[r0[q], r0[(q + 1) % 4], r1[(q + 1) % 4], r1[q]] for q in range(4)], np.eye(4))
+    emit(mat, [rings[0][::-1]], np.eye(4)); emit(mat, [rings[-1]], np.eye(4))
+loft_box([PD(d, u) for d, u in MAGC], 0.07, 0.03, "metal")
+for k in (1, 3, 5, 7):
+    a = PD(*MAGC[k]); b = PD(*MAGC[k + 1])
+    for sd in (-1, 1):
+        beam("metal2", a + SIDE * sd * 0.0155, b + SIDE * sd * 0.0155, 0.002, 0.05, tuple(AXN))
+F = frame_to(PD(*MAGC[-2]), PD(*MAGC[-1]), tuple(AXN))
+box("metal2", F @ T(0, 1.0, 0), 0.034, 0.03, 0.074)                                              # floorplate
+# rear sight on top of the receiver
+SD("metal", [(0.48, 0.05, 0.031, 0.024), (0.54, 0.05, 0.031, 0.024)], 0.3)
+beam("metal2", PD(0.49, 0.052), PD(0.535, 0.056), 0.02, 0.004, tuple(UP2))
+# gas tube over a vented barrel jacket, gas plug, barrel, cleaning rod tip
+TB("phos", 0.57, 0.79, 0.016, 0.0155, n=14)
+SD("metal2", [(0.57, 0.004, -0.018, 0.034), (0.79, 0.004, -0.012, 0.03)], 0.35)
+for d in (0.62, 0.66, 0.70, 0.74):
+    for sd in (-1, 1):
+        sphere("metal", T(*PD(d, -0.006, sd * 0.0155)), 0.0035, 6, 3)                          # vent holes
+TB("metal", 0.785, 0.80, 0.016, 0.0165, n=14)                                                   # gas plug nut
+TB("metal2", 0.79, 0.94, -0.001, 0.0085, 0.008, n=10)                                           # barrel
+TB("metal", 0.80, 0.845, 0.022, 0.003, n=6)                                                     # cleaning rod
+sphere("metal", T(*PD(0.845, 0.022)), 0.005, 6, 4)
+# front sight: base on the barrel, tall post with a round hood
+SD("phos", [(0.885, 0.012, -0.012, 0.024), (0.915, 0.012, -0.012, 0.024)], 0.3)
+SD("phos", [(0.9, 0.04, 0.008, 0.016), (0.925, 0.045, 0.008, 0.014)], 0.3)
+TB("phos", 0.905, 0.925, 0.058, 0.014, n=14)
+TB("metal2", 0.904, 0.926, 0.058, 0.0105, n=14)
+block("metal2", 0.912 / 1.08, 0.918 / 1.08, 0.045 + OFF, 0.065 + OFF, 0.003)
+TB("metal", 0.925, 0.942, -0.001, 0.0115, n=12)                                                 # muzzle nut
+
 group("base")
 ARMS = [((-0.235, 1.40, 0.0), (-0.31, 1.17, 0.02), R_HAND), ((0.235, 1.40, 0.0), (0.20, 1.17, 0.30), L_HAND)]
 for sh, el, hd in ARMS:
     sphere("skin", T(*hd) @ S(1.0, 1.0, 0.8), 0.047, 8, 5)
 
 # ---------------- UNIFORMS ----------------
+# Torso radius (x half-width; z is scaled by ZS) as a function of height, per cut of uniform.
+def upper_r(y):
+    if y <= 1.36: return 0.205 + 0.01 * max(0.0, y - 1.0) / 0.36
+    return max(0.11, 0.215 - 0.105 * (y - 1.36) / 0.11)
+def lower_fn(r_bot, y_bot):
+    return lambda y: upper_r(y) if y >= 1.0 else r_bot + (0.205 - r_bot) * (max(y, y_bot) - y_bot) / (1.0 - y_bot)
+R_TUNIC = lower_fn(0.235, 0.80)
+R_MANTEL = lower_fn(0.265, 0.43)
+R_PARKA = lower_fn(0.25, 0.62)
+
+def on_body(Rf, phi, y, off):
+    """Point on the elliptical torso at angle phi (0 = +x side, pi/2 = front), pushed out along the normal."""
+    r = Rf(y)
+    p = np.array([r * math.cos(phi), y, ZS * r * math.sin(phi)])
+    n = np.array([ZS * math.cos(phi), 0.0, math.sin(phi)]); n /= np.linalg.norm(n)
+    return p + n * off, n
+def front_z(Rf, x, y, sign=1, off=0.0):
+    r = Rf(y); c = max(-1.0, min(1.0, x / r))
+    p, n = on_body(Rf, sign * math.acos(c), y, off)
+    return p, n
+
+def strap(points_normals, w=0.03, d=0.012):
+    for (p0, n0), (p1, n1) in zip(points_normals, points_normals[1:]):
+        nn = n0 + n1; nn /= np.linalg.norm(nn)
+        beam("leather", p0, p1, w, d, tuple(nn))
+
+def pocket_bump(x, y):
+    """Extra stand-off so straps ride over the chest pockets instead of through them."""
+    ax = abs(x)
+    if not (0.04 < ax < 0.15): return 0.0
+    ramp = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
+    return 0.03 * ramp(y, 1.16, 1.19) * (1 - ramp(y, 1.30, 1.33))
+
+def gear(Rf, pockets=False):
+    """Belt, ammo pouches, Y-straps and kit, laid on the surface of this uniform."""
+    yb0, yb1 = 0.945, 1.0
+    frustum("leather", T(0, yb0, 0) @ S(1, 1, ZS), Rf(yb0) + 0.009, Rf(yb1) + 0.009, yb1 - yb0, 10, caps=False)
+    p, n = on_body(Rf, math.pi / 2, 0.975, 0.016)
+    box("metal", T(*p), 0.06, 0.045, 0.01)
+    for sx in (+1, -1):
+        for k in range(3):
+            p, n = front_z(Rf, sx * (0.075 + k * 0.042), 0.985, 1, 0.03)
+            box("leather", T(*p) @ Ry(math.atan2(n[0], n[2])), 0.038, 0.07, 0.04)
+        # shoulder strap: front up the chest, over the shoulder, down the back to the Y ring
+        pts = []
+        for k in range(19):
+            t = k / 18; x = sx * (0.10 + 0.02 * t); y = 1.0 + 0.43 * t
+            pts.append(front_z(Rf, x, y, 1, 0.008 + (pocket_bump(x, y) if pockets else 0.0)))
+        x = sx * 0.12; yt = 1.36 + (0.215 - abs(x) - 0.012) / 0.105 * 0.11
+        pf, nf = front_z(Rf, x, 1.43, 1, 0.008)
+        for k in range(1, 6):
+            a = math.pi / 2 * k / 6
+            pts.append((np.array([x, 1.43 + (yt + 0.014 - 1.43) * math.sin(a) * 1.0, pf[2] * math.cos(a)]), np.array([0, math.sin(a), math.cos(a)])))
+        pts.append((np.array([x, yt + 0.014, 0.0]), np.array([0.0, 1.0, 0.0])))
+        for k in range(1, 6):
+            a = math.pi / 2 * k / 6
+            pts.append((np.array([x, 1.43 + (yt + 0.014 - 1.43) * math.cos(a), -pf[2] * math.sin(a)]), np.array([0, math.cos(a), -math.sin(a)])))
+        for k in range(7):
+            t = k / 6; xx = sx * (0.12 - 0.08 * t); y = 1.43 - 0.28 * t
+            pts.append(front_z(Rf, xx, y, -1, 0.008))
+        strap(pts)
+    strap([front_z(Rf, 0.0, 1.15 - 0.15 * k / 4, -1, 0.008) for k in range(5)])
+    sphere("metal", T(*front_z(Rf, 0.0, 1.15, -1, 0.012)[0]), 0.014, 8, 4)
+    # bread bag (left hip), canteen + cup, gas-mask canister (back), entrenching tool (right hip)
+    p, n = on_body(Rf, math.radians(200), 0.88, 0.035)
+    box("canvas", T(*p) @ Ry(math.atan2(n[0], n[2])), 0.22, 0.17, 0.06)
+    p, n = on_body(Rf, math.radians(232), 0.86, 0.05)
+    sphere("canister", T(*(p - np.array([0, 0.03, 0]))) @ Ry(math.atan2(n[0], n[2])) @ S(1.0, 1.2, 0.75), 0.06, 8, 5)
+    frustum("leather", T(*(p + np.array([0, 0.02, 0]))), 0.025, 0.025, 0.03, 6)
+    p, n = on_body(Rf, math.radians(288), 0.86, 0.06)
+    CM = T(p[0], 0.70, p[2]) @ Rz(0.12)
+    frustum("canister", CM, 0.052, 0.052, 0.30, 10)
+    for k in range(4):
+        frustum("canister", CM @ T(0, 0.05 + k * 0.065, 0), 0.058, 0.058, 0.018, 10)
+    frustum("canister", CM @ T(0, 0.30, 0), 0.056, 0.03, 0.025, 10)
+    beam("leather", tuple(front_z(Rf, p[0] * 0.6, 0.95, -1, 0.006)[0]), tuple(CM[:3, 3] + np.array([0, 0.28, 0])), 0.02, 0.006)
+    p, n = on_body(Rf, math.radians(328), 0.85, 0.02)
+    rot = Ry(math.atan2(n[0], n[2]))
+    box("leather", T(*p) @ rot, 0.14, 0.2, 0.03)
+    beam("wood", tuple(p + np.array([0, 0.09, 0]) + n * 0.005), tuple(p + np.array([0, 0.25, 0]) + n * 0.005), 0.025, 0.025)
+
 def sleeves(cloth, cuff):
     for sh, el, hd in ARMS:
         sphere(cloth, T(*sh), 0.075, 8, 5)
@@ -267,8 +532,9 @@ for i in range(6):
     for sx in (+1, -1):
         sphere("button", T(0.055 * sx, 1.02 + i * 0.065, 0.172), 0.011, 6, 3)
 for sx in (+1, -1):
-    frustum("trouser", T(0.095 * sx, 0.40, 0.0), 0.075, 0.085, 0.10, 8)
+    leg_tube("trouser", sx, 0.395, 0.50, 0.068, 0.085)
 sleeves("coat", "collar")
+gear(R_MANTEL)
 
 # 2-4) field tunic style (Feldbluse / winter suit / tropical)
 def tunic(cloth, collar, trous, hood=False, pockets=True):
@@ -282,11 +548,12 @@ def tunic(cloth, collar, trous, hood=False, pockets=True):
             box(collar, T(0.095 * sx, 1.285, 0.172) @ Rx(-0.08), 0.09, 0.025, 0.02)
             box(cloth, T(0.12 * sx, 0.88, 0.185) @ Ry(0.25 * sx), 0.10, 0.11, 0.02)
     for sx in (+1, -1):
-        frustum(trous, T(0.095 * sx, 0.38, 0.0), 0.078, 0.1, 0.46, 8)
+        leg_tube(trous, sx, 0.395, 0.84, 0.068, 0.1)
     box(trous, T(0, 0.80, 0), 0.25, 0.1, 0.16)
     if hood:
         sphere(cloth, T(0, 1.47, -0.12) @ S(1.1, 0.7, 0.8), 0.11, 8, 4)
     sleeves(cloth, collar)
+    gear(R_TUNIC, pockets)
 
 group("uni_feldbluse"); tunic("bluse", "bluse_c", "bluse_t")
 group("uni_winter");    tunic("winter", "winter_c", "winter_t", hood=True)
@@ -301,31 +568,25 @@ for i in range(3):
 
 # 6) camouflage smock (splinter-style patches)
 group("uni_tarn")
-tunic("tarn", "tarn1", "trouser")
-import random as _r
-_r.seed(44)
-for i in range(46):
-    th = _r.uniform(0, 2 * math.pi); y = _r.uniform(0.84, 1.36)
-    rr = (0.236 if y < 1.0 else 0.217) + 0.006
-    col = "tarn1" if i % 2 else "tarn2"
-    box(col, T(rr * math.sin(th), y, rr * math.cos(th) * ZS) @ Ry(th) @ Rz(_r.uniform(-0.8, 0.8)), _r.uniform(0.05, 0.11), _r.uniform(0.03, 0.07), 0.01)
-for sh, el, hd in ARMS:
-    for k in range(4):
-        p = np.array(sh) + (np.array(el) - np.array(sh)) * (0.2 + 0.2 * k)
-        box("tarn1" if k % 2 else "tarn2", T(*(p + np.array([0, 0, 0.065]))), 0.06, 0.04, 0.01)
+tunic("pea", "pea_c", "trouser")
+
+# 8) Sumpftarnmuster smock
+group("uni_sumpf")
+tunic("sumpf", "sumpf_c", "trouser")
 
 # 7) parka with fur-trimmed hood
 group("uni_parka")
 frustum("parka", T(0, 0.62, 0) @ S(1, 1, ZS), 0.25, 0.212, 0.38, 10)
 upper("parka", "parka_c")
 for sx in (+1, -1):
-    frustum("trouser", T(0.095 * sx, 0.40, 0.0), 0.075, 0.085, 0.22, 8)
+    leg_tube("trouser", sx, 0.395, 0.62, 0.068, 0.085)
 box("parka_c", T(0, 0.98, 0.205), 0.02, 0.62, 0.012)
 for sx in (+1, -1):
     box("parka", T(0.12 * sx, 0.84, 0.205) @ Ry(0.25 * sx), 0.11, 0.12, 0.02)
 sphere("parka", T(0, 1.47, -0.12) @ S(1.15, 0.72, 0.85), 0.115, 8, 4)
 frustum("furtrim", T(0, 1.42, -0.03) @ Rx(-1.2) @ S(1.25, 1, 0.9), 0.12, 0.12, 0.04, 10, caps=False)
 sleeves("parka", "furtrim")
+gear(R_PARKA)
 
 # ---------------- HEADGEAR ----------------
 def hair():
@@ -402,40 +663,83 @@ group("hat_schiff")
 hair()
 frustum("capblack", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
 frustum("panzer_c", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
+def triplanar_uv(A, N, tile, aspect):
+    """Per-face planar projection along the dominant normal axis (flat-shaded, so no visible blending)."""
+    out = np.zeros((len(A) * 3, 2), np.float32)
+    for f in range(len(A)):
+        n = np.abs(N[f])
+        for k in range(3):
+            p = A[f, k]
+            if n[1] >= n[0] and n[1] >= n[2]: u, v = p[0], p[2]
+            elif n[0] >= n[2]: u, v = p[2], p[1]
+            else: u, v = p[0], p[1]
+            out[f * 3 + k] = (u / tile, -v / (tile * aspect))
+    return out
+
 def write_glb(path):
     gltf = {"asset": {"version": "2.0", "generator": "doomsday-soldier-script"},
             "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": "Soldier", "children": []}],
             "meshes": [], "materials": [], "accessors": [], "bufferViews": [], "buffers": []}
     blob = bytearray(); total = 0; matidx = {}
+    used = {m for mats in tris.values() for m in mats}
     for name, (rgb, metal, rough) in MATS.items():
         srgb = [c / 255 for c in rgb]
         lin = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in srgb]
         matidx[name] = len(gltf["materials"])
-        gltf["materials"].append({"name": name, "pbrMetallicRoughness": {
-            "baseColorFactor": lin + [1.0], "metallicFactor": metal, "roughnessFactor": rough}})
-    for g, mats in tris.items():
-        mesh = {"name": "m_" + g, "primitives": []}
+        pbr = {"baseColorFactor": lin + [1.0], "metallicFactor": metal, "roughnessFactor": rough}
+        if name in TEX and name in used:
+            data = open(TEX[name][0], "rb").read()
+            off = len(blob); blob += data
+            while len(blob) % 4: blob += b"\0"
+            gltf["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": len(data)})
+            gltf.setdefault("images", []).append({"bufferView": len(gltf["bufferViews"]) - 1, "mimeType": "image/jpeg"})
+            gltf.setdefault("samplers", []).append({"magFilter": 9729, "minFilter": 9987, "wrapS": TEX[name][3], "wrapT": TEX[name][3]})
+            gltf.setdefault("textures", []).append({"sampler": len(gltf["samplers"]) - 1, "source": len(gltf["images"]) - 1})
+            pbr["baseColorTexture"] = {"index": len(gltf["textures"]) - 1}
+        gltf["materials"].append({"name": name, "pbrMetallicRoughness": pbr})
+    node_of = {}
+    def pivot(g):
+        parts = g.split("/")
+        if len(parts) == 1: return np.zeros(3)
+        sx = 1 if parts[1] == "legL" else -1
+        return np.array([HIP_X * sx, KNEE_Y if len(parts) == 3 else HIP_Y, 0.0])
+    def ensure_node(g):
+        if g in node_of: return node_of[g]
+        parts = g.split("/")
+        nd = {"name": parts[-1] if len(parts) > 1 else g}
+        if len(parts) > 1:
+            par = "/".join(parts[:-1]); pi = ensure_node(par)
+            nd["translation"] = (pivot(g) - pivot(par)).tolist()
+        else: pi = 0
+        gltf["nodes"].append(nd); idx = len(gltf["nodes"]) - 1
+        gltf["nodes"][pi].setdefault("children", []).append(idx); node_of[g] = idx
+        return idx
+    for g in sorted(tris, key=lambda k: k.count("/")):
+        mats = tris[g]
+        mesh = {"name": "m_" + g.replace("/", "_"), "primitives": []}
         for name, lst in mats.items():
             A = np.array(lst, dtype=np.float32)
             N = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
             N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
-            pos = A.reshape(-1, 3); nrm = np.repeat(N, 3, axis=0).astype(np.float32)
+            pos = (A - pivot(g).astype(np.float32)).reshape(-1, 3); nrm = np.repeat(N, 3, axis=0).astype(np.float32)
             total += len(A)
             prim = {"attributes": {}, "material": matidx[name], "mode": 4}
-            for attr, arr in (("POSITION", pos), ("NORMAL", nrm)):
+            attrs = [("POSITION", pos), ("NORMAL", nrm)]
+            if name in TEX:
+                attrs.append(("TEXCOORD_0", triplanar_uv(A, N, TEX[name][1], TEX[name][2])))
+            for attr, arr in attrs:
                 off = len(blob); blob += arr.tobytes()
                 while len(blob) % 4: blob += b"\0"
                 gltf["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, "target": 34962})
-                acc = {"bufferView": len(gltf["bufferViews"]) - 1, "componentType": 5126, "count": len(arr), "type": "VEC3"}
+                acc = {"bufferView": len(gltf["bufferViews"]) - 1, "componentType": 5126, "count": len(arr), "type": "VEC2" if arr.shape[1] == 2 else "VEC3"}
                 if attr == "POSITION":
                     acc["min"] = arr.min(0).tolist(); acc["max"] = arr.max(0).tolist()
                 gltf["accessors"].append(acc)
                 prim["attributes"][attr] = len(gltf["accessors"]) - 1
             mesh["primitives"].append(prim)
         gltf["meshes"].append(mesh)
-        gltf["nodes"].append({"name": g, "mesh": len(gltf["meshes"]) - 1})
-        gltf["nodes"][0]["children"].append(len(gltf["nodes"]) - 1)
+        gltf["nodes"][ensure_node(g)]["mesh"] = len(gltf["meshes"]) - 1
     gltf["buffers"].append({"byteLength": len(blob)})
     js = json.dumps(gltf, separators=(",", ":")).encode()
     while len(js) % 4: js += b" "
