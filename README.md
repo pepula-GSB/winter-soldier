@@ -53,6 +53,19 @@ python -m http.server 8000
 
 Potem wejdź na http://localhost:8000
 
+## Diagnostyka i testy
+
+- Wymagana aktualna przeglądarka z obsługą WebGL oraz włączoną akceleracją sprzętową.
+- W ustawieniach startowych można zmienić jakość grafiki; tryb automatyczny dobiera rozdzielczość i liczbę efektów do urządzenia.
+- Pokoje używają protokołu v2: wszyscy gracze muszą mieć aktualną wersję gry (odświeżenie strony lub aktualizacja aplikacji).
+- Kod gry: `index.html` (interfejs), `style.css`, `src/game.mjs` (silnik i sieć), `src/config.mjs` (parametry rozgrywki), `src/core.mjs` (logika testowalna), `src/i18n.mjs` (tłumaczenia). Grafiki i audio pozostają w `assets/`.
+
+Testy regresji (Node.js 20+, bez instalowania zależności):
+
+```bash
+node --test tests/*.test.mjs
+```
+
 ## Publikacja na GitHub Pages
 
 Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)` → Save. Po minucie gra jest pod adresem `https://pepula-gsb.github.io/winter-soldier/`.
@@ -81,7 +94,10 @@ npm run dist       # instalator w desktop/dist/
 ## Struktura
 
 ```
-index.html            cała gra (three.js z CDN jsDelivr)
+index.html            struktura interfejsu i importy (Three.js z CDN jsDelivr)
+style.css             wygląd interfejsu
+src/                  moduły silnika, konfiguracja, tłumaczenia i logika
+tests/                testy regresji
 assets/soldier.glb    model żołnierza; czapki to węzły hat_*, mundury uni_*
 assets/postacie.png   podgląd wariantów
 tools/build_soldier.py  generator modelu (Python + numpy): python tools/build_soldier.py assets/soldier.glb
