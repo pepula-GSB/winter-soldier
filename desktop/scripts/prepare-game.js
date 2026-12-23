@@ -1,4 +1,4 @@
-// Copies the web game (../index.html, ../assets) into desktop/game and points it at a bundled three.js,
+// Copies the web game (../index.html, ../src, ../style.css, ../assets) into desktop/game and points it at a bundled three.js,
 // so the desktop app works offline. Run automatically by `npm start` / `npm run dist`.
 const fs = require('fs');
 const path = require('path');
@@ -18,12 +18,14 @@ const re = /<script type="importmap">[\s\S]*?<\/script>/;
 if (!re.test(html)) throw new Error('importmap not found in index.html');
 html = html.replace(re, importmap);
 // PeerJS (multiplayer) from node_modules instead of the CDN
-const peerSrc = '<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>';
+const peerSrc = '<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>';
 if (!html.includes(peerSrc)) throw new Error('peerjs script tag not found in index.html');
-html = html.replace(peerSrc, '<script src="./vendor/peerjs.min.js"></script>');
+html = html.replace(peerSrc, '<script defer src="./vendor/peerjs.min.js"></script>');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
-// assets
+// modules, stylesheet and assets
+fs.cpSync(path.join(root, 'src'), path.join(out, 'src'), { recursive: true });
+fs.copyFileSync(path.join(root, 'style.css'), path.join(out, 'style.css'));
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(__dirname, '..', 'build', 'icon.png'), path.join(out, 'icon.png'));
 
