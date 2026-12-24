@@ -1,4 +1,4 @@
-"""Low-poly WWII-style soldier (no insignia) -> soldier.glb (glTF 2.0, Y-up, meters, faces +Z)."""
+"""Stylised WWII-style soldier (no insignia) -> soldier.glb (glTF 2.0, Y-up, meters, faces +Z)."""
 import json, struct, math, sys
 import numpy as np
 
@@ -19,6 +19,9 @@ MATS = {
     "canvas":  ((0x8a, 0x80, 0x60), 0.0, 0.9),
     "goggle":  ((0x3b, 0x2b, 0x1e), 0.0, 0.6),
     "glass":   ((0x6f, 0xa0, 0xb0), 0.3, 0.1),
+    "lip":     ((0x96, 0x5d, 0x50), 0.0, 0.88),
+    "shadow":  ((0xb9, 0x80, 0x64), 0.0, 0.90),
+    "ivory":   ((0xe7, 0xe4, 0xda), 0.0, 0.75),
     "eye":     ((0x11, 0x11, 0x11), 0.0, 0.5),
     "hair":    ((0x3a, 0x2a, 0x1e), 0.0, 0.9),
     "cap":     ((0x5e, 0x67, 0x58), 0.0, 0.9),
@@ -106,8 +109,38 @@ def emit(mat, faces, M):
             tris.setdefault(CUR, {}).setdefault(mat, []).append(np.array([P[0], P[i], P[i + 1]]))
 
 # ---------- primitives (local space) ----------
+# Ring loft preserves the original body dimensions and accessory alignment.
+def loft(mat, M, rings, n=16, power=1.0, folds=0.0, caps=True):
+    # rings: y, x radius, z radius, optional vertical-axis offsets
+    verts = []
+    for k, row in enumerate(rings):
+        y, rx, rz = row[:3]
+        cx, cz = row[3:] if len(row) == 5 else (0, 0)
+        ring = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            c, ss = math.cos(a), math.sin(a)
+            f = 1 + folds * (0.65 * math.sin(5*a + k*.8) + .35 * math.cos(7*a-k*.7))
+            ring.append((cx + rx*f*math.copysign(abs(c)**power,c), y, cz + rz*f*math.copysign(abs(ss)**power,ss)))
+        verts.append(ring)
+    faces = []
+    for lo, hi in zip(verts, verts[1:]):
+        faces.extend([lo[i], hi[i], hi[(i+1)%n], lo[(i+1)%n]] for i in range(n))
+    if caps:
+        faces.extend([verts[0], verts[-1][::-1]])
+    emit(mat, faces, M)
+
+SOFT = {"skin","coat","collar","trouser","boots","leather","canvas","hair","cap","capdark",
+        "fur","furtop","bluse","bluse_c","bluse_t","winter","winter_c","winter_t","tropen",
+        "tropen_c","tropen_t","panzer","panzer_c","tarn","parka","parka_c","furtrim","wool",
+        "capblack","pea","pea_c","sumpf","sumpf_c","shadow","lip","ivory","eye"}
+
 def box(mat, M, sx=1, sy=1, sz=1):
     x, y, z = sx / 2, sy / 2, sz / 2
+    if mat in SOFT and not CUR.startswith("gun_") and min(sx,sy,sz) >= .02:
+        b = min(x,y,z) * .28
+        loft(mat,M,[(-y,x-b,z-b),(-y+b,x,z),(y-b,x,z),(y,x-b,z-b)],12,.42)
+        return
     v = [(-x,-y,-z),(x,-y,-z),(x,y,-z),(-x,y,-z),(-x,-y,z),(x,-y,z),(x,y,z),(-x,y,z)]
     f = [(4,5,6,7),(1,0,3,2),(0,4,7,3),(5,1,2,6),(7,6,2,3),(0,1,5,4)]
     emit(mat, [[v[i] for i in q] for q in f], M)
@@ -181,10 +214,10 @@ def leg_tube(mat, sx, y0, y1, r0, r1, n=8):
     rr = lambda y: r0 + (r1 - r0) * (y - y0) / (y1 - y0)
     if y0 < KNEE_Y:
         b = min(y1, KNEE_Y)
-        with leg(sx, "shin"): frustum(mat, T(HIP_X * sx, y0, 0.0), rr(y0), rr(b), b - y0, n)
+        with leg(sx, "shin"): loft(mat,T(HIP_X*sx,0,0),[(y0,rr(y0),rr(y0)),((y0+b)/2,rr((y0+b)/2)*1.04,rr((y0+b)/2)), (b,rr(b),rr(b))],12,folds=.025)
     if y1 > KNEE_Y:
         a = max(y0, KNEE_Y)
-        with leg(sx): frustum(mat, T(HIP_X * sx, a, 0.0), rr(a), rr(y1), y1 - a, n)
+        with leg(sx): loft(mat,T(HIP_X*sx,0,0),[(a,rr(a),rr(a)),((a+y1)/2,rr((a+y1)/2)*1.08,rr((a+y1)/2)*1.05),(y1,rr(y1),rr(y1))],12,folds=.025)
         with leg(sx): sphere(mat, T(HIP_X * sx, KNEE_Y, 0.0), rr(KNEE_Y) * 0.98, n, 4)   # knee cap fills the gap when bent
 
 
@@ -225,14 +258,77 @@ for sx in (+1, -1):
         boot_loft("sole", x, [(-0.024, .016, .032, .094), (0.035, .008, .026, .112)], 0.0)                        # waist/arch
         boot_loft("sole", x, [(0.03, 0.0, .024, .114), (0.10, 0.0, .024, .12), (0.15, 0.0, .024, .108),
                               (0.185, 0.002, .026, .088), (0.205, 0.006, .03, .054)], 0.0)                     # forefoot sole
-# neck + head
-frustum("skin", T(0, 1.46, 0.0), 0.052, 0.05, 0.10, 8)
-sphere("skin", HEAD @ S(0.95, 1.08, 1.0), 0.105, 10, 7)
-box("skin", HEAD @ T(0, -0.005, 0.105) @ Rx(-0.2), 0.03, 0.05, 0.03)
-for sx in (+1, -1):
-    box("eye", HEAD @ T(0.038 * sx, 0.018, 0.098), 0.022, 0.016, 0.01)
-    box("skin", HEAD @ T(0.102 * sx, 0.0, 0.0), 0.02, 0.045, 0.035)
-box("skin", HEAD @ T(0, -0.085, 0.045), 0.10, 0.04, 0.10)
+# Lean, angular adult face: continuous surface, defined jaw and cheekbones.
+# No separate cheek or chin spheres, which formerly made the face look swollen.
+loft("skin", T(0,1.46,0), [(0,.049,.048),(.05,.049,.049),(.10,.047,.048)],12)
+FACE_RINGS = [
+ (-.116,.025,.032,.030),(-.109,.044,.047,.023),(-.097,.058,.060,.012),
+ (-.082,.074,.071,.003),(-.066,.077,.079,-.002),(-.052,.075,.082,-.003),
+ (-.038,.077,.084,-.002),(-.023,.085,.089,-.001),(-.009,.090,.090,0),
+ (.004,.089,.092,0),(.016,.087,.093,0),(.027,.088,.094,0),(.039,.091,.095,-.001),
+ (.054,.093,.092,-.002),(.073,.086,.084,-.003),(.091,.071,.072,-.002),
+ (.108,.044,.049,-.001),(.117,.012,.014,0)
+]
+def interp(y, rows):
+    if y <= rows[0][0]: return rows[0][1:]
+    if y >= rows[-1][0]: return rows[-1][1:]
+    for lo,hi in zip(rows,rows[1:]):
+        if lo[0]<=y<=hi[0]:
+            t=(y-lo[0])/(hi[0]-lo[0]);return tuple(u+(v-u)*t for u,v in zip(lo[1:],hi[1:]))
+def gaussian(x,w): return math.exp(-(x/w)**2)
+def sculpt(x,y):
+    # Narrow nose bridge and defined tip, shallow eye sockets, restrained cheekbone plane.
+    h,w=interp(y,[(-.052,0,.013),(-.040,.006,.020),(-.027,.028,.018),(-.015,.035,.014),
+                  (.004,.023,.013),(.025,.013,.012),(.040,.004,.014),(.052,0,.015)])
+    r=h*gaussian(x,w)
+    r-=.0085*gaussian(abs(x)-.038,.023)*gaussian(y-.020,.013)
+    r+=.0045*gaussian(abs(x)-.056,.023)*gaussian(y+.006,.018)
+    r-=.004*gaussian(abs(x)-.048,.019)*gaussian(y+.043,.021)
+    return r
+def face_depth(x,y):
+    rx,rz,cz=interp(y,FACE_RINGS)
+    f=math.sqrt(max(0,1-(x/rx)**2))
+    power=.80 if y<-.053 else .94
+    return cz+rz*f**power+sculpt(x,y)
+def FP(x,y,offset=0):
+    return (x,y,face_depth(x,y)+offset)
+NFACE=48
+rings=[]
+for y,rx,rz,cz in FACE_RINGS:
+    ring=[]
+    for i in range(NFACE):
+        a=2*math.pi*i/NFACE;x=rx*math.cos(a);f=math.sin(a)
+        z=cz+rz*math.copysign(abs(f)**(.80 if y<-.053 else .94),f)
+        if f>0: z+=sculpt(x,y)*min(1.0, f*3)
+        ring.append((x,y,z))
+    rings.append(ring)
+faces=[]
+for lo,hi in zip(rings,rings[1:]):
+    faces.extend([lo[i],hi[i],hi[(i+1)%NFACE],lo[(i+1)%NFACE]] for i in range(NFACE))
+faces.extend([rings[0],rings[-1][::-1]])
+emit("skin",faces,HEAD)
+
+def face_strip(mat,x0,x1,center,halfwidth,offset=.003,n=12):
+    rows=[]
+    for i in range(n+1):
+        t=i/n;x=x0+(x1-x0)*t;y=center(t);w=max(.0004,halfwidth(t))
+        rows.append((FP(x,y-w,offset),FP(x,y+w,offset)))
+    emit(mat,[[a[0],b[0],b[1],a[1]] for a,b in zip(rows,rows[1:])],HEAD)
+
+# Narrow almond-shaped eyes sit in the sockets, not on protruding eyeballs.
+for sx in (+1,-1):
+    cx=.037*sx
+    face_strip("shadow",cx-.020,cx+.020,lambda t:.018,lambda t:.008*math.sin(math.pi*t),.0025)
+    face_strip("ivory",cx-.017,cx+.017,lambda t:.017+.002*sx*(t-.5),lambda t:.0049*math.sin(math.pi*t),.0035)
+    face_strip("eye",cx-.006,cx+.006,lambda t:.017,lambda t:.0044*math.sin(math.pi*t),.0045)
+    face_strip("hair",cx-.019,cx+.019,lambda t:.037+.006*sx*(t-.5),lambda t:.0036*math.sin(math.pi*t),.0035)
+    # Ears stay tight to the head rather than ballooning outward.
+    sphere("skin",HEAD @ T(.088*sx,-.008,-.007) @ S(.44,1.25,.72),.024,12,6)
+    sphere("shadow",HEAD @ T(.097*sx,-.010,-.001) @ S(.27,.65,.59),.016,10,5)
+# Closed neutral mouth and subtle nostrils, directly on the continuous face.
+face_strip("lip",-.024,.024,lambda t:-.066+.003*(2*t-1)**2,lambda t:.0019*math.sin(math.pi*t),.0028)
+for sx in (+1,-1):
+    face_strip("shadow",sx*.013-.006,sx*.013+.006,lambda t:-.035,lambda t:.002*math.sin(math.pi*t),.0032)
 # rifle (Kar98k)
 group("gun_kar")
 BUTT = np.array([-0.20, 1.06, -0.04]); MUZZ = np.array([-0.07, 1.20, 1.03]); D = MUZZ - BUTT
@@ -509,23 +605,32 @@ def gear(Rf, pockets=False):
 
 def sleeves(cloth, cuff):
     for sh, el, hd in ARMS:
-        sphere(cloth, T(*sh), 0.075, 8, 5)
-        limb(cloth, sh, el, 0.068, 0.06)
-        sphere(cloth, T(*el), 0.06, 8, 4)
-        wr = np.array(hd) + (np.array(el) - np.array(hd)) * 0.18
-        limb(cloth, el, wr, 0.06, 0.056)
-        limb(cuff, wr, np.array(hd) + (np.array(el) - np.array(hd)) * 0.12, 0.062, 0.062)
+        wr = np.array(hd) + (np.array(el) - np.array(hd)) * .18
+        # Round shoulder caps, tapered forearms, elbow creases and overlapping cuffs.
+        sphere(cloth, T(*sh) @ S(1.06,1.17,1.05), .075,12,6)
+        loft(cloth,frame_to(sh,el),[(0,.073,.077),(.2,.074,.072),(.56,.064,.071),(.80,.066,.059),(1,.061,.061)],12,folds=.034)
+        sphere(cloth,T(*el) @ S(1.03,1.04,1.06),.062,12,5)
+        loft(cloth,frame_to(el,wr),[(0,.062,.065),(.26,.066,.064),(.53,.06,.062),(.83,.057,.055),(1,.055,.056)],12,folds=.038)
+        limb(cuff, wr, np.array(hd) + (np.array(el)-np.array(hd))*.11,.063,.059,12)
+
+def skirt(cloth, y0, r0, r1=.205, folds=.025):
+    loft(cloth,T(0,0,0),[(y0,r0,r0*ZS),(y0+.035,r0*.99,r0*ZS*.99),
+       ((y0+1)/2,(r0+r1)/2,(r0+r1)/2*ZS),(1.0,r1,r1*ZS)],18,folds=folds)
 
 def upper(cloth, collar):
-    frustum(cloth, T(0, 1.00, 0) @ S(1, 1, ZS), 0.205, 0.215, 0.36, 10, caps=False)
-    frustum(cloth, T(0, 1.36, 0) @ S(1, 1, ZS), 0.215, 0.11, 0.11, 10)
-    for sx in (+1, -1):
-        box(cloth, T(0.15 * sx, 1.455, 0) @ Rz(-0.35 * sx), 0.12, 0.018, 0.06)
-    frustum(collar, T(0, 1.44, 0) @ S(1, 1, 0.85), 0.11, 0.085, 0.08, 10)
+    loft(cloth,T(0,0,0),[(1.00,.205,.205*ZS),(1.09,.205,.202*ZS),
+       (1.22,.212,.211*ZS),(1.36,.215,.215*ZS),(1.40,.183,.183*ZS),
+       (1.44,.137,.137*ZS),(1.47,.11,.11*ZS)],18,folds=.012,caps=False)
+    for sx in (+1,-1):
+        box(cloth,T(.15*sx,1.455,0) @ Rz(-.35*sx),.12,.025,.06)
+        # Angled collar lapels follow the shoulder slope.
+        emit(collar, [[(.014*sx,1.432,.087),(.089*sx,1.485,.073),(.115*sx,1.405,.118),(.026*sx,1.365,.162)] if sx>0 else
+           [(.026*sx,1.365,.162),(.115*sx,1.405,.118),(.089*sx,1.485,.073),(.014*sx,1.432,.087)]],np.eye(4))
+    loft(collar,T(0,0,0),[(1.44,.11,.094),(1.485,.102,.088),(1.52,.085,.075)],16)
 
 # 1) greatcoat (Mantel)
 group("uni_mantel")
-frustum("coat", T(0, 0.43, 0) @ S(1, 1, ZS), 0.265, 0.205, 0.57, 10)
+skirt("coat",.43,.265,folds=.036)
 upper("coat", "collar")
 box("collar", T(0, 0.70, 0.205), 0.012, 0.55, 0.012)
 for i in range(6):
@@ -538,7 +643,7 @@ gear(R_MANTEL)
 
 # 2-4) field tunic style (Feldbluse / winter suit / tropical)
 def tunic(cloth, collar, trous, hood=False, pockets=True):
-    frustum(cloth, T(0, 0.80, 0) @ S(1, 1, ZS), 0.235, 0.205, 0.20, 10)
+    skirt(cloth,.80,.235)
     upper(cloth, collar)
     for i in range(5):
         sphere("button", T(0, 0.86 + i * 0.11, 0.175), 0.011, 6, 3)
@@ -576,7 +681,7 @@ tunic("sumpf", "sumpf_c", "trouser")
 
 # 7) parka with fur-trimmed hood
 group("uni_parka")
-frustum("parka", T(0, 0.62, 0) @ S(1, 1, ZS), 0.25, 0.212, 0.38, 10)
+skirt("parka",.62,.25,folds=.026)
 upper("parka", "parka_c")
 for sx in (+1, -1):
     leg_tube("trouser", sx, 0.395, 0.62, 0.068, 0.085)
@@ -592,27 +697,64 @@ gear(R_PARKA)
 def hair():
     sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 10, 4, hemi=True)
 
-# 1) Stahlhelm with goggles
+# M35/M40-inspired shell. An asymmetric rim is essential: high, projecting
+# visor over the eyes, pronounced ear cut transition and low flared rear skirt.
+# The continuous surface includes a rolled lip and a short inner return.
+def stahlhelm(mat):
+    n=48
+    def rim_point(a):
+        f=math.sin(a)
+        t=max(0.0,min(1.0,(f+.06)/.78));t=t*t*(3-2*t)
+        bottom=1.599+.079*t
+        z=(.177 if f<0 else .186)*f+.004
+        return np.array([.148*math.cos(a),bottom,z])
+    def ellipse(a,y,rx,rz,cz=0.0):
+        return np.array([rx*math.cos(a),y,rz*math.sin(a)+cz])
+    rings=[[] for _ in range(13)]
+    for i in range(n):
+        a=i*2*math.pi/n;f=math.sin(a)
+        edge=rim_point(a);brow=ellipse(a,1.697,.127,.141,.001)
+        # Crown-to-skirt curve flares progressively: the front is a narrow peak,
+        # the rear and sides a deeper skirt. No circular "bucket hat" brim.
+        inward=edge.copy();inward[0]*=.974;inward[2]*=.974
+        inside=inward.copy();inside[1]+=.019;inside[0]*=.97;inside[2]*=.97
+        lip=edge.copy();lip[1]-=.0025
+        rounded=edge.copy();rounded[0]*=1.003;rounded[2]*=1.003;rounded[1]+=.0034
+        low=.79*edge+.21*brow;low[1]+=.002
+        middle=.38*edge+.62*brow;middle[0]*=.981;middle[2]*=.981
+        points=[inside,inward,lip,rounded,low,middle,brow,
+            ellipse(a,1.733,.130,.145,-.005),
+            ellipse(a,1.763,.123,.142,-.008),
+            ellipse(a,1.790,.107,.123,-.008),
+            ellipse(a,1.811,.079,.095,-.007),
+            ellipse(a,1.824,.044,.058,-.005),
+            ellipse(a,1.829,.010,.015,-.003)]
+        for row,point in zip(rings,points):row.append(point)
+    faces=[]
+    for lo,hi in zip(rings,rings[1:]):
+        faces.extend([lo[i],hi[i],hi[(i+1)%n],lo[(i+1)%n]] for i in range(n))
+    faces.append(rings[-1][::-1]);emit(mat,faces,np.eye(4))
+    # Small side ventilation embossing and three small liner attachment rivets.
+    for sx in (+1,-1):
+        vent=T(.127*sx,1.733,-.021) @ Rz(-sx*math.pi/2)
+        frustum(mat,vent,.008,.006,.0035,16)
+        frustum("eye",vent @ T(0,.0036,0),.0037,.0037,.0006,12)
+        sphere(mat,T(.115*sx,1.699,.062) @ S(.37,.95,.95),.0075,10,5)
+    sphere(mat,T(0,1.692,-.142) @ S(.95,.95,.37),.0075,10,5)
+    # The chinstrap's angular route follows the lean jaw and leaves the face open.
+    for sx in (+1,-1):
+        beam("leather",(.112*sx,1.608,-.006),(.077*sx,1.554,.050),.013,.005)
+        beam("leather",(.077*sx,1.554,.050),(.040*sx,1.526,.072),.012,.005)
+    beam("leather",(-.040,1.526,.072),(.040,1.526,.072),.013,.005)
+
 group("hat_stahlhelm")
-box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
-for sx in (+1, -1):
-    beam("leather", (0.10 * sx, 1.655, 0.02), (0.055 * sx, 1.585, 0.10), 0.01, 0.006)
-HM = T(0, 1.655, 0.0) @ Rx(-0.12)
-sphere("helmet", HM @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
-frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
-frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
-for sx in (+1, -1):
-    G = HM @ T(0.045 * sx, 0.05, 0.135) @ Rx(math.pi / 2 - 0.35)
-    frustum("goggle", G, 0.032, 0.03, 0.022, 10)
-    frustum("glass", G @ T(0, 0.022, 0), 0.026, 0.026, 0.004, 10)
-box("goggle", HM @ T(0, 0.05, 0.150) @ Rx(-0.35), 0.03, 0.012, 0.01)
-frustum("goggle", HM @ T(0, 0.035, 0) @ S(1.0, 1.0, 1.08), 0.14, 0.14, 0.018, 12, caps=False)
+stahlhelm("helmet")
 
 # 2) Feldmütze (side cap)
 group("hat_feldmuetze")
 hair()
-frustum("cap", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
-frustum("capdark", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
+loft("cap",T(.01,1.70,0) @ Rz(-.16),[(0,.088,.149),(.035,.081,.14),(.075,.053,.11),(.092,.018,.085)],14,.65)
+loft("capdark",T(.01,1.695,0) @ Rz(-.16),[(0,.09,.151),(.035,.086,.146)],14,.65,caps=False)
 sphere("button", T(0.0, 1.725, 0.125), 0.01, 6, 3)
 
 # 3) Einheitsfeldmütze M43 (field cap with short visor)
@@ -620,7 +762,7 @@ group("hat_m43")
 hair()
 frustum("cap", T(0, 1.68, 0.0) @ S(1, 1, 1.1), 0.118, 0.13, 0.10, 12)
 frustum("capdark", T(0, 1.675, 0.0) @ S(1, 1, 1.1), 0.121, 0.121, 0.04, 12, caps=False)
-box("cap", T(0, 1.69, 0.155) @ Rx(0.18), 0.17, 0.012, 0.075)
+loft("cap",T(0,1.686,.126) @ Rx(.18),[(0,.096,.095),(.012,.091,.092)],16,.78)
 for sx in (+1, -1):
     sphere("button", T(0.025 * sx, 1.705, 0.13), 0.009, 6, 3)
 
@@ -644,13 +786,9 @@ for sx in (+1, -1):
     box("fur", T(0.128 * sx, 1.60, 0.0) @ Rz(0.12 * sx), 0.035, 0.12, 0.13)
 box("fur", T(0, 1.63, -0.12), 0.2, 0.09, 0.035)
 
-# 6) winter-whitewashed Stahlhelm
+# 6) winter-whitewashed Stahlhelm, same historically recognisable shell.
 group("hat_winterhelm")
-HM2 = T(0, 1.655, 0.0) @ Rx(-0.12)
-sphere("whelm", HM2 @ S(1.0, 0.92, 1.08), 0.138, 12, 5, hemi=True)
-frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 12, caps=False)
-frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 12)
-box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
+stahlhelm("whelm")
 
 # 8) wool watch cap
 group("hat_wool")
@@ -661,8 +799,8 @@ frustum("wool", T(0, 1.635, 0.0) @ S(1, 1, 1.06), 0.128, 0.128, 0.035, 12, caps=
 # 9) black side cap (panzer Schiffchen)
 group("hat_schiff")
 hair()
-frustum("capblack", T(0.01, 1.70, 0.0) @ Rz(-0.16) @ S(0.62, 1.0, 1.25) @ Ry(math.pi / 4), 0.13, 0.04, 0.09, 4)
-frustum("panzer_c", T(0.01, 1.695, 0.0) @ Rz(-0.16) @ S(0.64, 1.0, 1.27) @ Ry(math.pi / 4), 0.133, 0.125, 0.035, 4, caps=False)
+loft("capblack",T(.01,1.70,0) @ Rz(-.16),[(0,.088,.149),(.035,.081,.14),(.075,.053,.11),(.092,.018,.085)],14,.65)
+loft("panzer_c",T(.01,1.695,0) @ Rz(-.16),[(0,.09,.151),(.035,.086,.146)],14,.65,caps=False)
 def triplanar_uv(A, N, tile, aspect):
     """Per-face planar projection along the dominant normal axis (flat-shaded, so no visible blending)."""
     out = np.zeros((len(A) * 3, 2), np.float32)
@@ -677,7 +815,7 @@ def triplanar_uv(A, N, tile, aspect):
     return out
 
 def write_glb(path):
-    gltf = {"asset": {"version": "2.0", "generator": "doomsday-soldier-script"},
+    gltf = {"asset": {"version": "2.0", "generator": "winter-soldier-models-v2"},
             "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": "Soldier", "children": []}],
             "meshes": [], "materials": [], "accessors": [], "bufferViews": [], "buffers": []}
@@ -720,14 +858,37 @@ def write_glb(path):
         mesh = {"name": "m_" + g.replace("/", "_"), "primitives": []}
         for name, lst in mats.items():
             A = np.array(lst, dtype=np.float32)
-            N = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
-            N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
-            pos = (A - pivot(g).astype(np.float32)).reshape(-1, 3); nrm = np.repeat(N, 3, axis=0).astype(np.float32)
+            raw = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])
+            keep = np.linalg.norm(raw, axis=1) > 1e-10
+            A, raw = A[keep], raw[keep]
+            if not len(A): continue
+            N = raw / np.linalg.norm(raw, axis=1, keepdims=True)
+            pos = (A - pivot(g).astype(np.float32)).reshape(-1, 3)
+            nrm = np.repeat(N, 3, axis=0).astype(np.float32)
+            if name in SOFT or name in {"helmet","whelm","glass","goggle"}:
+                _, inv = np.unique(np.round(pos,6),axis=0,return_inverse=True)
+                inv = inv.reshape(-1)
+                smooth = np.zeros((int(inv.max())+1,3),float)
+                np.add.at(smooth, inv, np.repeat(raw,3,axis=0))
+                normals = smooth[inv]
+                lengths = np.linalg.norm(normals,axis=1,keepdims=True)
+                nrm = np.where(lengths > 1e-12,normals/np.maximum(lengths,1e-12),nrm).astype(np.float32)
             total += len(A)
-            prim = {"attributes": {}, "material": matidx[name], "mode": 4}
-            attrs = [("POSITION", pos), ("NORMAL", nrm)]
-            if name in TEX:
-                attrs.append(("TEXCOORD_0", triplanar_uv(A, N, TEX[name][1], TEX[name][2])))
+            prim = {"attributes": {}, "material": matidx[name], "mode":4}
+            columns = [pos,nrm]
+            if name in TEX: columns.append(triplanar_uv(A,N,TEX[name][1],TEX[name][2]))
+            data = np.concatenate(columns,axis=1)
+            _, select, ix = np.unique(np.round(data,6),axis=0,return_index=True,return_inverse=True)
+            data = data[select].astype("<f4")
+            ix = ix.astype("<u2" if len(data)<65536 else "<u4")
+            attrs = [("POSITION",np.ascontiguousarray(data[:,:3])),("NORMAL",np.ascontiguousarray(data[:,3:6]))]
+            if name in TEX: attrs.append(("TEXCOORD_0",np.ascontiguousarray(data[:,6:8])))
+            off = len(blob); blob += ix.tobytes()
+            while len(blob)%4: blob += b"\0"
+            gltf["bufferViews"].append({"buffer":0,"byteOffset":off,"byteLength":ix.nbytes,"target":34963})
+            gltf["accessors"].append({"bufferView":len(gltf["bufferViews"])-1,"componentType":5123 if ix.itemsize==2 else 5125,
+                 "count":int(ix.size),"type":"SCALAR","min":[int(ix.min())],"max":[int(ix.max())]})
+            prim["indices"]=len(gltf["accessors"])-1
             for attr, arr in attrs:
                 off = len(blob); blob += arr.tobytes()
                 while len(blob) % 4: blob += b"\0"
@@ -752,3 +913,4 @@ def write_glb(path):
 if __name__ == "__main__":
     n = write_glb(sys.argv[1] if len(sys.argv) > 1 else "soldier.glb")
     print("triangles:", n, "groups:", {g: sum(len(v) for v in m.values()) for g, m in tris.items()})
+
