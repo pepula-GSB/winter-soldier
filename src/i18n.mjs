@@ -18,8 +18,8 @@ const I18N_EN={
 'WASD / strzałki: ruch · Spacja: skok · Shift: ślizg · Q: ultimate · E: bunkier · P: pauza (solo) · Strzelanie jest automatyczne':'WASD / arrows: move · Space: jump · Shift: slide · Q: ultimate · E: bunker · P: pause (solo) · Shooting is automatic',
 'Na telefonie: lewy kciuk to joystick, po prawej skok, ślizg i ULT':'On a phone: left thumb is the joystick, jump, slide and ULT are on the right',
 'Jak grać':'How to play',
-'Skrzaty przejęły las. Trzymaj linię jak najdłużej, zbieraj pierniki, wbijaj poziomy i składaj arsenał. Uważaj na niebieskich skrzatów z workami: rzucają prezentami-bombami, uciekaj z czerwonego koła. Czerwoni skrzaci z czarną paczką to kamikaze: zestrzel ich, zanim dobiegną, bo wybuchają. Rzadziej trafisz na mroźnego skrzata (niebieskie koło: uciekaj albo skacz, bo zamraża) i zielarza z latarnią, który leczy inne skrzaty – jego bij pierwszego. Dziadek do orzechów strzela orzechami po prostej: zrób unik w bok. Po pokonaniu 3 Królów możesz zwerbować pomocnika w bunkrze. Co 2 minuty przychodzi Król Skrzatów, a po każdym pokonanym skrzaty mają +17% HP i +10% obrażeń, są szybsze i częściej trafiają się elitarne (większe, 3× więcej HP). Liczą się punkty. Możesz grać sam albo w oddziale do 5 osób: jeden zakłada pokój, reszta dołącza kodem.':
-'Gnomes have taken the forest. Hold the line as long as you can, collect gingerbread, level up and build your arsenal. Watch out for blue gnomes with sacks: they throw bomb presents, so get out of the red circle. Red gnomes with a black parcel are kamikazes: shoot them before they reach you, because they explode. Rarer are the frost gnome (blue circle: run or jump, it freezes you) and the herbalist with a lantern who heals other gnomes – hit him first. The nutcracker fires walnuts in a straight line: sidestep them. After defeating 3 Kings you can recruit a helper in the bunker. Every 2 minutes the Gnome King arrives, and after each one the gnomes get +17% HP and +10% damage, are faster, and elites (bigger, 3× HP) appear more often. Points count. Play alone or in a squad of up to 5: one player creates a room, the others join with the code.',
+'Skrzaty przejęły las. Trzymaj linię jak najdłużej, zbieraj pierniki, wbijaj poziomy i składaj arsenał. Uważaj na niebieskich skrzatów z workami: rzucają prezentami-bombami, uciekaj z czerwonego koła. Czerwoni skrzaci z czarną paczką to kamikaze: zestrzel ich, zanim dobiegną, bo wybuchają. Rzadziej trafisz na mroźnego skrzata (niebieskie koło: uciekaj albo skacz, bo zamraża) i zielarza z latarnią, który leczy inne skrzaty – jego bij pierwszego. Dziadek do orzechów strzela orzechami po prostej: zrób unik w bok. Po pokonaniu 2 bossów możesz zwerbować pomocnika w bunkrze. Pierwszy boss przychodzi po 2 minutach, kolejny 105 s po jego pokonaniu. Fale zmieniają tempo i skład, a elitarni przeciwnicy mają 2,6× więcej HP. Liczą się punkty. Możesz grać sam albo w oddziale do 5 osób: jeden zakłada pokój, reszta dołącza kodem.':
+'Gnomes have taken the forest. Hold the line as long as you can, collect gingerbread, level up and build your arsenal. Watch out for blue gnomes with sacks: they throw bomb presents, so get out of the red circle. Red gnomes with a black parcel are kamikazes: shoot them before they reach you, because they explode. Rarer are the frost gnome (blue circle: run or jump, it freezes you) and the herbalist with a lantern who heals other gnomes – hit him first. The nutcracker fires walnuts in a straight line: sidestep them. Defeat 2 bosses to recruit a helper in the bunker. The first boss arrives after 2 minutes, and the next 105 seconds after its defeat. Waves vary in pace and composition; elite enemies have 2.6× HP. Points count. Play alone or in a squad of up to 5: one player creates a room, the others join with the code.',
 '← Wróć do menu':'← Back to menu','Pokój':'Room','Kod pokoju – podaj go kolegom:':'Room code – give it to your friends:','Kopiuj kod':'Copy code',
 'Twoja specjalizacja oddziałowa':'Your squad role','Jestem gotowy':'I\'m ready','Awans!':'Level up!','Wybierz ulepszenie (klawisze 1–3)':'Choose an upgrade (keys 1–3)',
 'Bunkier':'Bunker','Wyjdź z bunkra':'Leave bunker','Pauza':'Pause','Wracam na front':'Back to the front','Poległeś':'You fell','Najlepsze wyniki':'High scores',
@@ -37,13 +37,13 @@ const I18N_EN={
 'Czerwony pocisk przez całą mapę: namierza skrzaty specjalne (zielarz, mroźny, kamikaze, z prezentami, Krampus)':'Red round across the whole map: targets special gnomes (herbalist, frost, kamikaze, present thrower, nutcracker, Krampus)',
 'Ciągły stożek ognia, pali wszystko z bliska':'Continuous cone of fire, burns everything up close','Seria 3 strzałów na średni dystans, dobra na wszystko':'3-round bursts at medium range, good all-rounder',
 // passives
-'Amunicja świąteczna':'Holiday ammo','+15% obrażeń':'+15% damage','Szybkie przeładowanie':'Quick reload','+10% szybkostrzelności':'+10% fire rate',
-'Buty z kolcami':'Spiked boots','+10% szybkości ruchu':'+10% move speed','Gruby płaszcz':'Thick greatcoat','+25 max HP i leczenie':'+25 max HP and a heal',
-'Magnes na pierniki':'Gingerbread magnet','+60% zasięgu zbierania':'+60% pickup range','Grzaniec':'Mulled wine','+0,6 HP na sekundę':'+0.6 HP per second',
-'Hełm z podszewką':'Lined helmet','−10% otrzymywanych obrażeń':'−10% damage taken','Zapalające pociski':'Incendiary rounds','Trafione skrzaty płoną przez 2 s':'Hit gnomes burn for 2 s',
+'Amunicja świąteczna':'Holiday ammo','+12% obrażeń':'+12% damage','Szybkie przeładowanie':'Quick reload','+8,5% szybkostrzelności':'+8.5% fire rate',
+'Buty z kolcami':'Spiked boots','+7% szybkości ruchu':'+7% move speed','Gruby płaszcz':'Thick greatcoat','+22 max HP i leczenie':'+22 max HP and a heal',
+'Magnes na pierniki':'Gingerbread magnet','+40% zasięgu zbierania':'+40% pickup range','Grzaniec':'Mulled wine','+0,45 HP na sekundę':'+0.45 HP per second',
+'Hełm z podszewką':'Lined helmet','−8% otrzymywanych obrażeń':'−8% damage taken','Zapalające pociski':'Incendiary rounds','Trafione skrzaty płoną przez 2 s':'Hit gnomes burn for 2 s',
 'Rykoszet':'Ricochet','Kule odbijają się do kolejnego skrzata (+1 odbicie na poziom)':'Bullets bounce to another gnome (+1 bounce per level)',
-'Oko strzelca':'Marksman\'s eye','+6% szans na trafienie krytyczne (×2 obrażeń)':'+6% critical hit chance (×2 damage)',
-'Racja żywnościowa':'Field ration','Zabójstwa leczą: do 1 HP na sekundę na poziom':'Kills heal you: up to 1 HP per second per level',
+'Oko strzelca':'Marksman\'s eye','+5% szans na trafienie krytyczne (×2 obrażeń)':'+5% critical hit chance (×2 damage)',
+'Racja żywnościowa':'Field ration','Zabójstwa leczą: do 0,8 HP na sekundę na poziom':'Kills heal you: up to 0.8 HP per second per level',
 'Lżejszy plecak':'Lighter backpack','Ślizg odnawia się 20% szybciej; od poziomu 2 podwójny skok':'Slide recharges 20% faster; double jump from level 2',
 'Szczęściarz':'Lucky one','Grzaniec, Panzerschokolade i radiostacja wypadają częściej':'Mulled wine, Panzerschokolade and the radio drop more often','Ostrzał moździerzy!':'Mortar barrage!',
 // ultimates
@@ -53,9 +53,9 @@ const I18N_EN={
 'Odrzuca, rani i na chwilę ogłusza wszystko w promieniu 6 m':'Knocks back, damages and briefly stuns everything within 6 m',
 
 // roles
-'Sanitariusz':'Medic','Podnosisz rannych 2× szybciej i leczysz kolegów obok siebie (2 HP/s, 4 m)':'You revive the wounded 2× faster and heal nearby comrades (2 HP/s, 4 m)',
-'Radiooperator':'Radio operator','Gdy jesteś do 6 m od kolegi, oboje strzelacie o 15% szybciej':'Within 6 m of a comrade, you both fire 15% faster',
-'Inżynier':'Engineer','Rozstawia osłonę: ty i koledzy do 5 m od ciebie dostajecie o 15% mniej obrażeń':'Sets up cover: you and comrades within 5 m take 15% less damage',
+'Sanitariusz':'Medic','Podnosisz rannych 2× szybciej i leczysz kolegów obok siebie (1,35 HP/s, 4 m)':'You revive the wounded 2× faster and heal nearby comrades (1.35 HP/s, 4 m)',
+'Radiooperator':'Radio operator','Gdy jesteś do 6 m od kolegi, oboje strzelacie o 12% szybciej':'Within 6 m of a comrade, you both fire 12% faster',
+'Inżynier':'Engineer','Rozstawia osłonę: ty i koledzy do 5 m od ciebie dostajecie o 13% mniej obrażeń':'Sets up cover: you and comrades within 5 m take 13% less damage',
 // looks
 'Żołnierz':'Soldier','Płaszcz':'Greatcoat','Kombinezon zimowy':'Winter suit','Mundur tropikalny':'Tropical uniform','Biały Stahlhelm':'White Stahlhelm','Wełniana czapka':'Wool cap','Czarna furażerka':'Black side cap','Czarna kurtka pancerniaka':'Black tanker jacket','Bluza maskująca':'Camouflage smock','Parka':'Parka','Sumpftarnmuster':'Sumpftarnmuster','Poprzedni':'Previous','Następny':'Next',
 // helpers
@@ -64,11 +64,11 @@ const I18N_EN={
 'Ogromna szybkostrzelność, zatrzymuje się, żeby strzelać':'Huge rate of fire, stops to shoot','Rzuca granatami w tłum, odpycha skrzaty':'Throws grenades into the crowd, knocks gnomes back',
 // misc
 'Nie udało się wczytać modelu':'Could not load the model','Święty Mikołaj nadchodzi! Uważaj na wielkie prezenty':'Santa Claus is coming! Watch out for the big presents',
-'Król Skrzatów nadchodzi!':'The Gnome King is coming!','3 Królów pokonanych! Pomocnik czeka w bunkrze (złoty słup światła)':'3 Kings defeated! A helper is waiting in the bunker (golden pillar of light)',
+'Król Skrzatów nadchodzi!':'The Gnome King is coming!','2 bossów pokonanych! Pomocnik czeka w bunkrze (złoty słup światła)':'2 bosses defeated! A helper is waiting in the bunker (golden pillar of light)',
 'Wybrana broń startowa':'Selected starting weapon','Broń startowa':'Starting weapon',
 'Wybierz pomocnika. Ma jedną broń i idzie za tobą. Jeśli polegnie, możecie tu wrócić po nowego.':'Choose a helper. They carry one weapon and follow you. If they fall, you can come back for a new one.',
 'Gra toczy się dalej, gdy tu jesteś!':'The game keeps going while you are in here!','Trzymaj linię!':'Hold the line!',
-'Nowa broń':'New weapon','Nowe wyposażenie':'New equipment','Kubek grzańca':'Mug of mulled wine','Leczy 40 HP':'Heals 40 HP','Zapasy':'Supplies',
+'Nowa broń':'New weapon','Nowe wyposażenie':'New equipment','Kubek grzańca':'Mug of mulled wine','Leczy 35 HP':'Heals 35 HP','Zapasy':'Supplies','Zapasy (+35 HP)':'Supplies (+35 HP)',
 'Ultimate odblokowane! Wybierz jedno':'Ultimate unlocked! Choose one','Oddział poległ':'Squad wiped out','Nowy rekord!':'New record!',
 'punktów':'points','przetrwany czas':'time survived','poziom':'level','trudność':'difficulty','Wyjdź z gry':'Quit game','Uruchom ponownie':'Restart',
 'założyciel':'host','Specjalizacja oddziałowa':'Squad role','Twoja specjalizacja':'Your role','✓ Gotowy (kliknij, by cofnąć)':'✓ Ready (click to undo)','✓ gotowy':'✓ ready',
@@ -78,7 +78,7 @@ const I18N_EN={
 'Pokój jest pełny (max 5 graczy).':'The room is full (max 5 players).','Łączenie…':'Connecting…','Nie udało się połączyć z pokojem. Sprawdź kod albo spróbuj ponownie.':'Could not connect to the room. Check the code or try again.',
 'Połączenie z założycielem pokoju przerwane':'Connection to the room host was lost','Rozłączono z pokojem.':'Disconnected from the room.',
 'Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.':'Could not connect. Check your connection and try again.','Nie można dołączyć.':'Unable to join.',
-'Zamrożony!':'Frozen!','szybciej biegasz i strzelasz':'you run and shoot faster','osłona −15%':'cover −15%','ranny':'wounded','graczy':'players','Grasz jako':'Playing as','(ty)':'(you)',
+'Zamrożony!':'Frozen!','szybciej biegasz i strzelasz':'you run and shoot faster','osłona −13%':'cover −13%','ranny':'wounded','graczy':'players','Grasz jako':'Playing as','(ty)':'(you)',
 'Ultimate · odnowienie':'Ultimate · cooldown','klawisz Q':'key Q','Broń':'Weapon','Wyposażenie':'Equipment','mocniej, szybciej':'stronger, faster','+1 pocisk':'+1 projectile',
 'Rekord:':'Record:','pkt':'pts','Oddział:':'Squad:','Wersja':'Version','aktualna':'up to date','gotowa.':'ready.','Aktualizacja':'Update','Pobieram aktualizację':'Downloading update',
 'Wszyscy gotowi – możesz startować.':'Everyone is ready – you can start.','Graczy:':'Players:','Czekam na gotowość':'Waiting for ready',

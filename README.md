@@ -31,15 +31,15 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 ## Zawartość
 
 - **Wygląd postaci:** 5 nakryć głowy (Stahlhelm, Feldmütze, Feldmütze M43, Schirmmütze, Pelzmütze) i 4 mundury (płaszcz, Feldbluse, kombinezon zimowy, mundur tropikalny). Bez insygniów.
-- **Bronie** (wybierane przy awansach, max 4): Kar98k, MP40, MG42 (strzela tylko gdy stoisz), granaty (+1 granat na 3. i 5. poziomie), Panzerschreck (rakieta), miotacz ognia, bagnet (cięcie dookoła z odrzutem), miny (zostawiane za sobą), snajperka (czerwony pocisk przez całą mapę w skrzaty specjalne: zielarz, mroźny, kamikaze, z prezentami, Krampus).
+- **Bronie** (wybierane przy awansach, max 4): Kar98k, MP40, StG 44, MG42 (strzela tylko gdy stoisz), granaty (+1 granat na 3. i 5. poziomie), Panzerschreck (rakieta), miotacz ognia, bagnet (cięcie dookoła z odrzutem), miny (zostawiane za sobą), snajperka (czerwony pocisk przez całą mapę w skrzaty specjalne: zielarz, mroźny, kamikaze, z prezentami, Krampus).
 - **Wyposażenie** (max 5): amunicja, przeładowanie, buty, płaszcz, magnes na pierniki, grzaniec, hełm z podszewką, zapalające pociski, rykoszet, oko strzelca (krytyki), racja żywnościowa (leczenie za zabójstwa), lżejszy plecak (szybszy ślizg, podwójny skok), szczęściarz.
-- **Ultimate:** gdy dwie umiejętności (bronie lub wyposażenie) dojdą do 5. poziomu, wybierasz jedno: Nalot Stukasów, Okop, Flara albo Gwizdek sierżanta. Odpalasz klawiszem **Q** albo przyciskiem ULT.
-- **Specjalizacje oddziałowe** (tylko multi, wybierane w lobby): Sanitariusz (szybsze podnoszenie, leczenie kolegów obok), Radiooperator (+15% szybkostrzelności przy koledze), Inżynier (osłona: on i koledzy do 5 m od niego dostają o 15% mniej obrażeń).
-- **Znajdźki:** pierniki (doświadczenie), kubek grzańca (leczenie), Panzerschokolade (+30% ruchu i +35% ataku przez 20 s).
-- **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (boss co 2 minuty). Co piąty boss to Święty Mikołaj, który rzuca wielkimi prezentami. Rzadko: mroźny skrzat (po naładowaniu niebieskiego koła zamraża graczy w zasięgu na 1 s; skok go unika) i zielarz z latarnią (trzyma dystans i co 3 s leczy skrzaty wokół o 25%, bossów o 3%).
+- **Ultimate:** gdy dwie umiejętności (bronie lub wyposażenie) osiągną swój maksymalny poziom, wybierasz jedno: Nalot Stukasów, Okop, Flara albo Gwizdek sierżanta. Odpalasz klawiszem **Q** albo przyciskiem ULT.
+- **Specjalizacje oddziałowe** (tylko multi, wybierane w lobby): Sanitariusz (szybsze podnoszenie, leczenie kolegów obok), Radiooperator (+12% szybkostrzelności przy koledze), Inżynier (osłona: on i koledzy do 5 m od niego dostają o 13% mniej obrażeń).
+- **Znajdźki:** pierniki (doświadczenie), kubek grzańca (leczenie), Panzerschokolade (+23% ruchu i +28% szybkostrzelności przez 16 s).
+- **Przeciwnicy:** skrzat, szybki zielony skrzat, bałwan, skrzat z prezentami (rzuca bombami), skrzat-kamikaze, Król Skrzatów (pierwszy po 2 min, kolejne 105 s po pokonaniu). Co piąty boss to Święty Mikołaj, który rzuca wielkimi prezentami. Rzadko: mroźny skrzat (po naładowaniu niebieskiego koła zamraża graczy w zasięgu na 1 s; skok go unika) i zielarz z latarnią (trzyma dystans i co 3 s leczy skrzaty wokół o 16%, bossów o 1,8%).
 - **Krampus** (tylko w grze wieloosobowej, rzadko): wychodzi z lasu, porywa jednego gracza do kosza i porzuca go daleko od oddziału. Zestrzelcie go, zanim ucieknie, a porwany wróci od razu.
-- **Trudność:** każdy pokonany boss daje skrzatom +17% HP, +10% obrażeń i szybkość; z czasem rosną też same z siebie. Od trudności 3 pojawiają się elitarne skrzaty (większe, 3× HP).
-- **Bunkier i pomocnik:** po pokonaniu 3 Królów możesz w bunkrze zwerbować jednego pomocnika (Strzelec, Szturmowiec, Kaemista albo Grenadier).
+- **Trudność:** fale naprzemiennie przyspieszają i zwalniają; zdrowie, obrażenia i szybkość rosną z czasem i pokonanymi bossami. Od trudności 3 pojawiają się elitarne skrzaty (większe, 2,6× HP).
+- **Bunkier i pomocnik:** po pokonaniu 2 bossów możesz w bunkrze zwerbować jednego pomocnika (Strzelec, Szturmowiec, Kaemista albo Grenadier). Po śmierci pomocnika zastępstwo jest dostępne po 75 s.
 - **Choinki** są przeszkodami.
 - **Muzyka:** marsz „Erika” w wersji z dzwonkami (nagranie własne, FL Studio). Głośność muzyki i efektów ustawiasz na ekranie startowym albo w grze pod przyciskiem ♪.
 

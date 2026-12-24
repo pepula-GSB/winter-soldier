@@ -1,35 +1,6 @@
-// Exercise the actual browser simulation/host handlers with rendering and sound
-// replaced by no-ops. No duplicate game rules in a separate test engine.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import * as config from '../src/config.mjs';
-import * as core from '../src/core.mjs';
-const source=readFileSync(new URL('../src/game.mjs',import.meta.url),'utf8');
-const section=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);assert.ok(i>=0&&j>i,a);return source.slice(i,j)};
-function engine(seed=17) {
-  let now=0;
-  const math=Object.create(Math);
-  math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32};
-  const context=vm.createContext({...config,...core,Math:math,console,performance:{now:()=>now},document:{hidden:false},ARENA:60,BDOOR:{x:12,z:12},rings:[],hModel:null,HATS:[['stahlhelm']],UNIS:[['mantel']],enemyGeometry(){},FXC:{white:[]},emit(){},treePush(){},syncModels(){},clearTransientUI(){},snd(){},fx(){},sendHost(){},banner(){},renderLobby(){},broadcast(){},setTimeout(){},$(id){return {style:{}}},simulation:core.makeStepper(),joy:{id:null,x:0,y:0},jumpQ:false,dashQ:false,bunkerOpen:false});
-  vm.runInContext([
-    section('const TYPES={','for(const k in TYPES)'),
-    'for(const t of Object.values(TYPES))t.mesh={count:0};',
-    section('let S;const K={};','// ---------- player model ----------'),
-    section('const G=new Map(),CS=2;','// ---------- effects'),
-    section('function spawn(type,ang)','// ---------- input ----------'),
-    section('let jumpHeld=false,','// ---------- UI ----------'),
-    section('function ensureOffer(p)','function options(p)'),
-    section('function openChest(p,c)','function pick(kind,k,r=0)'),
-    section('function onHostData(conn,d)','function startHostGame()'),
-    section('function update(dt)','// ---------- render ----------'),
-    'const festOn=()=>!!(S.festo&&!(S.festo.pre>0));function endGame(){S.state="end"};',
-    'reset();S.pl=[newPlayer("me","Test",{},"kar")];S.state="play";',
-  ].join('\n'),context);
-  return {run(code){return vm.runInContext(code,context)},advance(dt){now+=dt*1000;return vm.runInContext('update('+dt+')',context)},now(v){now=v}};
-}
-
+import {engine} from '../tools/engine_harness.mjs';
 test('host enforces a real offer, rarity, sequence and exactly one upgrade',()=>{
  const e=engine();
  e.run('S.state="level";const p=me();p.pk=2;const offer=ensureOffer(p);const choice=offer[0];');
@@ -91,4 +62,22 @@ test('moving and upgrading across an eight-minute high-load solo simulation',()=
  assert.ok(e.run('S.kills')>100);
  assert.ok(e.run('S.lvl')>1);
  assert.ok(e.run('S.en.length')<=700);
+});
+
+test('boss always drops chest even if chest slots are full; helper has a cooldown',()=>{
+ const e=engine();
+ e.run('S.chests=Array.from({length:4},()=>({x:1,z:1,g:0}));S.boss=spawn("boss");S.boss.hp=0;kill(S.boss);');
+ assert.equal(e.run('S.tier'),1);
+ assert.equal(e.run('S.chests.length'),4);
+ assert.equal(e.run('S.chests.filter(c=>c.boss).length'),1);
+ e.run('S.tier=2;recruit("rifle",me())');
+ // Use first actual helper key rather than assuming a localized label.
+ e.run('if(!S.h)recruit(Object.keys(HELP)[0],me());');
+ assert.ok(e.run('!!S.h'));
+ e.run('S.h.hp=1;hurtHelper(100);');
+ assert.equal(e.run('S.h'),null);
+ e.run('recruit(Object.keys(HELP)[0],me())');
+ assert.equal(e.run('S.h'),null);
+ e.run('S.t=S.hReadyAt;recruit(Object.keys(HELP)[0],me())');
+ assert.ok(e.run('!!S.h'));
 });
