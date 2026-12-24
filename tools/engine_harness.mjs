@@ -12,7 +12,7 @@ export function engine(seed=17) {
   let now=0;
   const math=Object.create(Math);
   math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32};
-  const context=vm.createContext({...config,...core,...balance,Math:math,console,performance:{now:()=>now},document:{hidden:false},ARENA:60,BDOOR:{x:12,z:12},rings:[],hModel:null,HATS:[['stahlhelm']],UNIS:[['mantel']],enemyGeometry(){},FXC:{white:[]},emit(){},treePush(){},syncModels(){},clearTransientUI(){},snd(){},fx(){},sendHost(){},banner(){},renderLobby(){},broadcast(){},setTimeout(){},$(id){return {style:{}}},simulation:core.makeStepper(),joy:{id:null,x:0,y:0},jumpQ:false,dashQ:false,bunkerOpen:false});
+  const context=vm.createContext({...config,...core,...balance,Math:math,console,LANG:"pl",FX:{},showEnd(){},performance:{now:()=>now},document:{hidden:false},ARENA:60,BDOOR:{x:12,z:12},rings:[],hModel:null,HATS:[['stahlhelm']],UNIS:[['mantel']],enemyGeometry(){},FXC:{white:[]},emit(){},treePush(){},syncModels(){},clearTransientUI(){},snd(){},fx(){},sendHost(){},banner(){},renderLobby(){},broadcast(){},setTimeout(){},$(id){return {style:{}}},simulation:core.makeStepper(),joy:{id:null,x:0,y:0},jumpQ:false,dashQ:false,bunkerOpen:false});
   vm.runInContext([
     section('const TYPES={','for(const k in TYPES)'),
     'for(const t of Object.values(TYPES))t.mesh={count:0};',
@@ -23,6 +23,7 @@ export function engine(seed=17) {
     section('function ensureOffer(p)','function options(p)'),
     section('function upgradeWithEvolution(p,kind,k,r=0)','function pick(kind,k,r=0)'),
     section('function onHostData(conn,d)','function startHostGame()'),
+    section('function snap(){','function clientTick(dt)'),
     section('function update(dt)','// ---------- render ----------'),
     'const festOn=()=>!!(S.festo&&!(S.festo.pre>0));function endGame(){S.state="end"};',
     'reset();S.pl=[newPlayer("me","Test",{},"kar")];S.state="play";',

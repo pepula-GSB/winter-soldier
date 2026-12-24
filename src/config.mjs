@@ -23,7 +23,7 @@ export const ULT={stuka:{n:'Nalot Stukasów',d:'Po chwili 8 wybuchów w linii pr
 export const ROLES={medic:{n:'Sanitariusz',d:'Podnosisz rannych 2× szybciej i leczysz kolegów obok siebie (1,35 HP/s, 4 m)'},
  radio:{n:'Radiooperator',d:'Gdy jesteś do 6 m od kolegi, oboje strzelacie o 12% szybciej'},
  eng:{n:'Inżynier',d:'Rozstawia osłonę: ty i koledzy do 5 m od ciebie dostajecie o 13% mniej obrażeń'}};
-export const SPECIAL=new Set(['healer','frost','kami','thrower','krampus','nut']);
+export const SPECIAL=new Set(['healer','frost','kami','thrower','krampus','nut','iceguard','nutcaptain']);
 
 // Evolutions reward deliberate builds and use actual levels (rarity does not
 // satisfy a missing level). All effects are simulated on the host.

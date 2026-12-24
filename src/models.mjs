@@ -126,7 +126,7 @@ function gnome(m,type){
   m.ball([0,.815,.202],[.035,.035,.01],'#ce4667',8,4);
  }
 }
-function snow(m){
+function snow(m,guard=false){
  m.ball([0,.48,0],[.55,.48,.52],'#e8eff5',16,8);
  m.ball([0,1.16,0],[.42,.43,.40],'#f0f3f5',14,7);
  m.ball([0,1.72,0],[.31,.31,.29],'#f5f5f3',14,6);
@@ -139,11 +139,17 @@ function snow(m){
  }
  for(const y of [1.01,1.19,1.37])m.ball([0,y,.387],[.036,.039,.026],DARK,7,4);
  for(let i=-2;i<=2;i++)m.ball([i*.059,1.60+Math.abs(i)*.015,.243],[.021,.021,.018],DARK,6,3);
- m.body([[1.43,.315,.305],[1.49,.353,.34],[1.55,.337,.33]],'#b63142',14);
- m.tube([[.12,1.46,.32,.085,.032],[.23,1.31,.37,.085,.027],[.24,1.11,.41,.068,.018]],'#b63142',8);
+ m.body([[1.43,.315,.305],[1.49,.353,.34],[1.55,.337,.33]],guard?'#315889':'#b63142',14);
+ m.tube([[.12,1.46,.32,.085,.032],[.23,1.31,.37,.085,.027],[.24,1.11,.41,.068,.018]],guard?'#315889':'#b63142',8);
  m.body([[1.99,.36,.34],[2.035,.36,.34]],'#33343a',14);
  m.body([[2.03,.22,.21],[2.28,.235,.22],[2.32,.22,.21]],'#292a30',12);
- m.body([[2.043,.223,.213],[2.10,.228,.218]],'#a52c3b',12);
+ m.body([[2.043,.223,.213],[2.10,.228,.218]],guard?'#69bdeb':'#a52c3b',12);
+ if(guard){
+  m.body([[.94,.39,.39],[1.04,.45,.43],[1.21,.43,.42],[1.31,.37,.38]],'#386180',14);
+  for(const a of [-1,1]){m.ball([a*.39,1.32,.08],[.23,.15,.22],'#729db7',10,5);m.tip([a*.45,1.35,.04],[a*.62,1.82,.03],.095,'#b3eaff',8)}
+  for(let i=0;i<5;i++){const a=i*TAU/5;m.tip([Math.cos(a)*.23,2.29,Math.sin(a)*.22],[Math.cos(a)*.28,2.45,Math.sin(a)*.28],.053,'#83d8ff',7)}
+  m.ball([0,1.16,.445],[.09,.105,.04],'#c3eeff',8,5);
+ }
 }
 function santa(m){
  for(const s of [-1,1]){
@@ -202,8 +208,8 @@ function krampus(m){
  for(const y of [.82,.96,1.12])m.body([[y,.263,.236,0,-.34],[y+.028,.263,.236,0,-.34]],'#624b37',12);
  for(let i=0;i<6;i++){const x=-.22+i*.087;m.ball([x,.60-Math.abs(x)*.25,.22],[.031,.024,.014],'#8a8e90',7,4)}
 }
-function nut(m){
- const red='#aa3543',gold=GOLD;
+function nut(m,captain=false){
+ const red=captain?'#4c455e':'#aa3543',gold=GOLD;
  for(const s of [-1,1]){
   m.box([s*.12,.10,.04],[.088,.10,.13],DARK);
   m.body([[.2,.081,.082,s*.12],[.62,.09,.09,s*.12]],WHITE,8);
@@ -230,11 +236,19 @@ function nut(m){
  m.body([[1.49,.187,.18],[1.54,.189,.181]],gold,12);
  m.box([0,1.73,.172],[.048,.079,.009],gold);
  m.ball([0,1.966,0],[.06,.06,.06],red,8,4);
+ if(captain){
+  for(const a of [-1,1]){
+   m.ball([a*.31,1.12,-.015],[.16,.084,.13],gold,10,5);
+   for(let j=0;j<3;j++)m.tip([a*(.23+j*.045),1.08,-.095],[a*(.26+j*.045),.93,-.105],.025,gold,6);
+  }
+  m.tube([[0,1.9,-.08,.07,.07],[0,2.12,-.12,.08,.08],[.07,2.24,-.23,.008,.008]],'#a93d49',10);
+  m.line([-.18,.72,-.15],[.18,1.12,-.15],.055,'#a93d49',8);
+ }
 }
-export const ENEMY_MODELS=Object.freeze([...Object.keys(palettes),'snow','santa','krampus','nut']);
+export const ENEMY_MODELS=Object.freeze([...Object.keys(palettes),'snow','santa','krampus','nut','iceguard','nutcaptain']);
 export function buildEnemyMesh(type,detail=1){
  const m=new Mesh(detail===.65?.65:1);
  if(Object.hasOwn(palettes,type))gnome(m,type);
- else if(type==='snow')snow(m);else if(type==='santa')santa(m);else if(type==='krampus')krampus(m);else if(type==='nut')nut(m);else throw new Error('Unknown enemy: '+type);
+ else if(type==='snow')snow(m);else if(type==='santa')santa(m);else if(type==='krampus')krampus(m);else if(type==='nut')nut(m);else if(type==='iceguard')snow(m,true);else if(type==='nutcaptain')nut(m,true);else throw new Error('Unknown enemy: '+type);
  return m.data();
 }

@@ -1,5 +1,6 @@
 // ---------- i18n: Polish source text -> English, applied to the DOM ----------
 const I18N_EN={
+'W trakcie walki losowo pojawiają się wydarzenia i minibossowie. Złote kręgi oznaczają cele, niebieskie — zagrożenia lodowe. Zabezpiecz zrzut, zbierz 3 zapasy lub przeżyj zamieć. Miniboss ucieka po 30 sekundach; pokonanie daje XP i skrzynię z jednym ulepszeniem.':'Random events and minibosses appear during combat. Gold circles mark objectives; blue ones mark ice hazards. Secure a drop, collect 3 caches or survive the storm. Minibosses retreat after 30 seconds; defeat one for XP and a chest containing one upgrade.',
 'Jakość grafiki':'Graphics quality','Automatyczna':'Automatic','Niska':'Low','Średnia':'Medium','Wysoka':'High',
 'Połączenie z założycielem pokoju przerwane':'Connection to the room host was lost',
 'Nie udało się wybrać ulepszenia. Spróbuj ponownie.':'Could not select the upgrade. Try again.',
