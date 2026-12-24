@@ -24,3 +24,29 @@ export const ROLES={medic:{n:'Sanitariusz',d:'Podnosisz rannych 2× szybciej i l
  radio:{n:'Radiooperator',d:'Gdy jesteś do 6 m od kolegi, oboje strzelacie o 12% szybciej'},
  eng:{n:'Inżynier',d:'Rozstawia osłonę: ty i koledzy do 5 m od ciebie dostajecie o 13% mniej obrażeń'}};
 export const SPECIAL=new Set(['healer','frost','kami','thrower','krampus','nut']);
+
+// Evolutions reward deliberate builds and use actual levels (rarity does not
+// satisfy a missing level). All effects are simulated on the host.
+export const EVOLUTIONS=Object.freeze({
+ kar:{p:'crit',n:'Łowca elit',d:'+35% obrażeń pocisków przeciw elitom i bossom.'},
+ mp40:{p:'spd',n:'Szturm w ruchu',d:'W ruchu: −20% czasu pomiędzy strzałami.'},
+ stg:{p:'rate',n:'Ogień przełamujący',d:'Ostatni pocisk każdej serii przebija do 3 celów i zadaje +20% obrażeń.'},
+ mg42:{p:'armor',n:'Ogień zaporowy',d:'Trafienia spowalniają wrogów o 60% na 0,45 s (poza bossami i Krampusem).'},
+ gren:{p:'fire',n:'Granaty zapalające',d:'Wybuch podpala trafione cele na 2 s (do 24% obrażeń granatu, bez kumulacji).'},
+ pz:{p:'dmg',n:'Fala uderzeniowa',d:'Wybuch odrzuca o 40% silniej i ogłusza na 0,4 s (poza bossami i Krampusem).'},
+ bay:{p:'vamp',n:'Walka o przetrwanie',d:'Cięcie, które zabije przynajmniej jednego wroga, leczy 2 HP (maks. raz na sekundę).'},
+ mine:{p:'pack',n:'Pole pułapek',d:'Miny uzbrajają się po 0,25 s zamiast 0,6 s i zasięg wykrycia rośnie z 0,55 do 1,2 m (plus promień celu).'},
+ snip:{p:'ric',n:'Strzał poszukujący',d:'Po trafieniu elity, bossa lub celu specjalnego pocisk może raz skręcić do kolejnego takiego celu w 8 m, zadając 65% dalszych obrażeń.'},
+ flame:{p:'regen',n:'Ciepło frontu',d:'Gdy ogień faktycznie trafia wrogów, odzyskujesz dodatkowo 0,8 HP/s.'}
+});
+export function evolved(p,k){
+ const e=EVOLUTIONS[k];return !!(e&&p?.w?.[k]>=5&&p?.p?.[e.p]>=3);
+}
+export function evolutionInfo(p,kind,k,preview=false){
+ const w=kind==='w'?k:kind==='p'?Object.keys(EVOLUTIONS).find(w=>EVOLUTIONS[w].p===k):null;
+ if(!w||!Object.hasOwn(EVOLUTIONS,w))return null;
+ const e=EVOLUTIONS[w],wl=p?.w?.[w]||0,pl=p?.p?.[e.p]||0;
+ const blocked=(!wl&&Object.keys(p?.w||{}).length>=MAXW)||(!pl&&Object.keys(p?.p||{}).length>=MAXP);
+ const active=evolved(p,w),unlocks=!active&&preview&&wl+(kind==='w'?1:0)>=5&&pl+(kind==='p'?1:0)>=3;
+ return {w,n:e.n,d:e.d,active,unlocks,blocked,recipe:WEP[w].n+' '+wl+'/5 + '+PAS[e.p].n+' '+Math.min(pl,3)+'/3'};
+}

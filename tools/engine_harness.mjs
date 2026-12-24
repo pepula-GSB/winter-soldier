@@ -21,7 +21,7 @@ export function engine(seed=17) {
     section('function spawn(type,ang)','// ---------- input ----------'),
     section('let jumpHeld=false,','// ---------- UI ----------'),
     section('function ensureOffer(p)','function options(p)'),
-    section('function openChest(p,c)','function pick(kind,k,r=0)'),
+    section('function upgradeWithEvolution(p,kind,k,r=0)','function pick(kind,k,r=0)'),
     section('function onHostData(conn,d)','function startHostGame()'),
     section('function update(dt)','// ---------- render ----------'),
     'const festOn=()=>!!(S.festo&&!(S.festo.pre>0));function endGame(){S.state="end"};',

@@ -3,7 +3,7 @@ import { ECON } from './balance.mjs';
 
 export const STEP = 1 / 60;
 export const MAX_FRAME_SECONDS = 0.25;
-export const NET_VERSION = 4;
+export const NET_VERSION = 5;
 export const COUNTDOWN_SECONDS = 3;
 export const WQ = [0, .08, .17, .30];
 export const PQ = [0, .15, .30, .50];

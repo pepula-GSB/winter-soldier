@@ -32,8 +32,27 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 
 - Menu główne i ekran startowy mają autorską oprawę zimowo-świąteczną. Ekran wyboru ekwipunku pozostawia żywy podgląd modelu 3D.
 - Lokalne ikony wszystkich broni, pasywów, zdolności ultimate i specjalizacji pojawiają się w kartach, ekwipunku i skrzyniach. Kolor oraz opis wskazują rzadkość ulepszeń, a segmenty pokazują postęp poziomów przedmiotu.
-- Odliczanie 3 → 2 → 1 przed każdą rozgrywką nie zużywa czasu rozgrywki. W multiplayerze steruje nim host (protokół pokojów v4; wszyscy gracze muszą mieć aktualną wersję).
-- Zmiany wizualne nie zmieniają balansu v3 ani tabeli rekordów.
+- Odliczanie 3 → 2 → 1 przed każdą rozgrywką nie zużywa czasu rozgrywki. W multiplayerze steruje nim host (protokół pokojów v5; wszyscy gracze muszą mieć aktualną wersję).
+- Zmiany wizualne nie zmieniają tabeli rekordów. Bazowa ekonomia to balans v3; ewolucje stanowią dodatkową warstwę rozwoju.
+
+## Ewolucje broni
+
+Broń na poziomie **5** oraz dopasowane wyposażenie na poziomie **3** automatycznie odblokowują umiejętność tej broni. Liczą się poziomy, nie rzadkość. Ewolucje działają od razu po podniesieniu poziomu z karty lub skrzyni. Nie zajmują slotu i nie wymagają dodatkowego losowania. Karty pokazują składniki i wynik; gwiazdka na broni oznacza aktywną ewolucję. Wybieraj wyposażenie świadomie — jeśli zajmiesz wszystkie wolne sloty, nie dobierzesz brakującego składnika.
+
+| Broń | Wyposażenie | Ewolucja |
+|---|---|---|
+| Kar98k | Oko strzelca | Łowca elit — +35% obrażeń pocisków do elit i bossów |
+| MP40 | Buty z kolcami | Szturm w ruchu — −20% odstępu między strzałami w ruchu |
+| StG 44 | Szybkie przeładowanie | Ogień przełamujący — ostatni strzał serii przebija 3 cele i zadaje +20% obrażeń |
+| MG42 | Hełm z podszewką | Ogień zaporowy — trafienia spowalniają o 60% na 0,45 s (poza bossami i Krampusem) |
+| Granaty | Zapalające pociski | Granaty zapalające — 24% obrażeń granatu w ciągu 2 s, podpalenia nie kumulują się |
+| Panzerschreck | Amunicja świąteczna | Fala uderzeniowa — +40% odrzutu i 0,4 s ogłuszenia (poza bossami i Krampusem) |
+| Bagnet | Racja żywnościowa | Walka o przetrwanie — cięcie z zabójstwem leczy 2 HP, maks. raz na sekundę |
+| Miny | Lżejszy plecak | Pole pułapek — uzbrojenie 0,25 s, zasięg wykrycia 1,2 m |
+| Snajperka | Rykoszet | Strzał poszukujący — jeden zwrot do kolejnego priorytetowego celu w 8 m, dalsze obrażenia 65% |
+| Miotacz ognia | Grzaniec | Ciepło frontu — +0,8 HP/s podczas trafiania wrogów |
+
+W trybie wieloosobowym efekty wylicza host z poziomów przedmiotów. Evo nie są przesyłane jako osobne, modyfikowalne przez klienta zdolności.
 
 ## Zawartość
 
