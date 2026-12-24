@@ -55,3 +55,22 @@ test('soldier GLB contains the eight independent uniforms, hats, three guns and 
   assert.ok(indices.max[0]<positions.count);assert.equal(positions.count,normals.count);
  }
 });
+
+test('both Stahlhelm shells have a high front visor and low rear neck skirt',()=>{
+ const b=readFileSync(new URL('../assets/soldier.glb',import.meta.url));
+ const size=b.readUInt32LE(12),g=JSON.parse(b.toString('utf8',20,20+size)),bin=28+size;
+ const bounds=[];
+ for(const [hat,mat] of [['stahlhelm','helmet'],['winterhelm','whelm']]){
+  const node=g.nodes.find(n=>n.name==='hat_'+hat);
+  const prim=g.meshes[node.mesh].primitives.find(p=>g.materials[p.material].name===mat);
+  const a=g.accessors[prim.attributes.POSITION],v=g.bufferViews[a.bufferView];
+  const xyz=Array.from({length:a.count},(_,i)=>[0,4,8].map(j=>b.readFloatLE(bin+v.byteOffset+(a.byteOffset||0)+i*12+j)));
+  assert.ok(xyz.every(p=>p.every(Number.isFinite)));
+  const front=xyz.filter(p=>p[2]>.16),rear=xyz.filter(p=>p[2]<-.15);
+  assert.ok(front.length>12&&rear.length>12);
+  assert.ok(Math.min(...front.map(p=>p[1]))-Math.min(...rear.map(p=>p[1]))>.055,'rear skirt visibly deeper than visor');
+  assert.ok(Math.max(...xyz.map(p=>p[1]))>1.82,'raised crown');
+  bounds.push(xyz);
+ }
+ assert.deepEqual(bounds[0],bounds[1],'whitewashed version shares the steel shell geometry');
+});

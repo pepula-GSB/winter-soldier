@@ -258,23 +258,77 @@ for sx in (+1, -1):
         boot_loft("sole", x, [(-0.024, .016, .032, .094), (0.035, .008, .026, .112)], 0.0)                        # waist/arch
         boot_loft("sole", x, [(0.03, 0.0, .024, .114), (0.10, 0.0, .024, .12), (0.15, 0.0, .024, .108),
                               (0.185, 0.002, .026, .088), (0.205, 0.006, .03, .054)], 0.0)                     # forefoot sole
-# Neck, shaped skull/jaw, cheekbones, eyelids and ears. Fits all eight original hats.
-loft("skin", T(0,1.46,0), [(0,.052,.049),(.05,.055,.05),(.10,.05,.05)],12)
-loft("skin", HEAD, [(-.115,.033,.036,0,.025),(-.099,.062,.060,0,.022),
-   (-.075,.082,.078,0,.013),(-.032,.094,.091,0,.008),(.008,.102,.099,0,.002),
-   (.050,.099,.098),(.083,.084,.085),(.108,.053,.056),(.115,.015,.017)],18)
-sphere("skin",HEAD @ T(0,-.013,.105) @ S(.68,1.18,.85),.032,12,6)
-sphere("skin",HEAD @ T(0,-.032,.128) @ S(1.0,.73,.6),.023,10,5)
+# Lean, angular adult face: continuous surface, defined jaw and cheekbones.
+# No separate cheek or chin spheres, which formerly made the face look swollen.
+loft("skin", T(0,1.46,0), [(0,.049,.048),(.05,.049,.049),(.10,.047,.048)],12)
+FACE_RINGS = [
+ (-.116,.025,.032,.030),(-.109,.044,.047,.023),(-.097,.058,.060,.012),
+ (-.082,.074,.071,.003),(-.066,.077,.079,-.002),(-.052,.075,.082,-.003),
+ (-.038,.077,.084,-.002),(-.023,.085,.089,-.001),(-.009,.090,.090,0),
+ (.004,.089,.092,0),(.016,.087,.093,0),(.027,.088,.094,0),(.039,.091,.095,-.001),
+ (.054,.093,.092,-.002),(.073,.086,.084,-.003),(.091,.071,.072,-.002),
+ (.108,.044,.049,-.001),(.117,.012,.014,0)
+]
+def interp(y, rows):
+    if y <= rows[0][0]: return rows[0][1:]
+    if y >= rows[-1][0]: return rows[-1][1:]
+    for lo,hi in zip(rows,rows[1:]):
+        if lo[0]<=y<=hi[0]:
+            t=(y-lo[0])/(hi[0]-lo[0]);return tuple(u+(v-u)*t for u,v in zip(lo[1:],hi[1:]))
+def gaussian(x,w): return math.exp(-(x/w)**2)
+def sculpt(x,y):
+    # Narrow nose bridge and defined tip, shallow eye sockets, restrained cheekbone plane.
+    h,w=interp(y,[(-.052,0,.013),(-.040,.006,.020),(-.027,.028,.018),(-.015,.035,.014),
+                  (.004,.023,.013),(.025,.013,.012),(.040,.004,.014),(.052,0,.015)])
+    r=h*gaussian(x,w)
+    r-=.0085*gaussian(abs(x)-.038,.023)*gaussian(y-.020,.013)
+    r+=.0045*gaussian(abs(x)-.056,.023)*gaussian(y+.006,.018)
+    r-=.004*gaussian(abs(x)-.048,.019)*gaussian(y+.043,.021)
+    return r
+def face_depth(x,y):
+    rx,rz,cz=interp(y,FACE_RINGS)
+    f=math.sqrt(max(0,1-(x/rx)**2))
+    power=.80 if y<-.053 else .94
+    return cz+rz*f**power+sculpt(x,y)
+def FP(x,y,offset=0):
+    return (x,y,face_depth(x,y)+offset)
+NFACE=48
+rings=[]
+for y,rx,rz,cz in FACE_RINGS:
+    ring=[]
+    for i in range(NFACE):
+        a=2*math.pi*i/NFACE;x=rx*math.cos(a);f=math.sin(a)
+        z=cz+rz*math.copysign(abs(f)**(.80 if y<-.053 else .94),f)
+        if f>0: z+=sculpt(x,y)*min(1.0, f*3)
+        ring.append((x,y,z))
+    rings.append(ring)
+faces=[]
+for lo,hi in zip(rings,rings[1:]):
+    faces.extend([lo[i],hi[i],hi[(i+1)%NFACE],lo[(i+1)%NFACE]] for i in range(NFACE))
+faces.extend([rings[0],rings[-1][::-1]])
+emit("skin",faces,HEAD)
+
+def face_strip(mat,x0,x1,center,halfwidth,offset=.003,n=12):
+    rows=[]
+    for i in range(n+1):
+        t=i/n;x=x0+(x1-x0)*t;y=center(t);w=max(.0004,halfwidth(t))
+        rows.append((FP(x,y-w,offset),FP(x,y+w,offset)))
+    emit(mat,[[a[0],b[0],b[1],a[1]] for a,b in zip(rows,rows[1:])],HEAD)
+
+# Narrow almond-shaped eyes sit in the sockets, not on protruding eyeballs.
 for sx in (+1,-1):
-    sphere("skin",HEAD @ T(.055*sx,-.032,.067) @ S(1.0,.78,.85),.043,12,5)
-    sphere("skin",HEAD @ T(.102*sx,-.006,-.003) @ S(.54,1.15,.85),.029,10,5)
-    sphere("shadow",HEAD @ T(.113*sx,-.006,.010) @ S(.32,.68,.67),.021,8,4)
-    sphere("shadow",HEAD @ T(.041*sx,.018,.087) @ S(1.25,.78,.48),.021,10,5)
-    sphere("ivory",HEAD @ T(.041*sx,.015,.097) @ S(1.30,.58,.36),.015,10,5)
-    sphere("eye", HEAD @ T(.041*sx,.015,.102) @ S(.68,.75,.30),.013,10,4)
-    sphere("hair",HEAD @ T(.043*sx,.040,.092) @ Rz(-.12*sx) @ S(1.75,.28,.40),.018,10,4)
-sphere("lip", HEAD @ T(0,-.061,.094) @ S(1.65,.24,.25),.021,12,4)
-sphere("skin", HEAD @ T(0,-.083,.059) @ S(1.3,.62,.85),.041,12,5)
+    cx=.037*sx
+    face_strip("shadow",cx-.020,cx+.020,lambda t:.018,lambda t:.008*math.sin(math.pi*t),.0025)
+    face_strip("ivory",cx-.017,cx+.017,lambda t:.017+.002*sx*(t-.5),lambda t:.0049*math.sin(math.pi*t),.0035)
+    face_strip("eye",cx-.006,cx+.006,lambda t:.017,lambda t:.0044*math.sin(math.pi*t),.0045)
+    face_strip("hair",cx-.019,cx+.019,lambda t:.037+.006*sx*(t-.5),lambda t:.0036*math.sin(math.pi*t),.0035)
+    # Ears stay tight to the head rather than ballooning outward.
+    sphere("skin",HEAD @ T(.088*sx,-.008,-.007) @ S(.44,1.25,.72),.024,12,6)
+    sphere("shadow",HEAD @ T(.097*sx,-.010,-.001) @ S(.27,.65,.59),.016,10,5)
+# Closed neutral mouth and subtle nostrils, directly on the continuous face.
+face_strip("lip",-.024,.024,lambda t:-.066+.003*(2*t-1)**2,lambda t:.0019*math.sin(math.pi*t),.0028)
+for sx in (+1,-1):
+    face_strip("shadow",sx*.013-.006,sx*.013+.006,lambda t:-.035,lambda t:.002*math.sin(math.pi*t),.0032)
 # rifle (Kar98k)
 group("gun_kar")
 BUTT = np.array([-0.20, 1.06, -0.04]); MUZZ = np.array([-0.07, 1.20, 1.03]); D = MUZZ - BUTT
@@ -643,21 +697,58 @@ gear(R_PARKA)
 def hair():
     sphere("hair", HEAD @ T(0, 0.02, -0.008) @ S(1.0, 0.85, 1.02), 0.11, 10, 4, hemi=True)
 
-# 1) Stahlhelm with goggles
+# M35/M40-inspired shell. An asymmetric rim is essential: high, projecting
+# visor over the eyes, pronounced ear cut transition and low flared rear skirt.
+# The continuous surface includes a rolled lip and a short inner return.
+def stahlhelm(mat):
+    n=48
+    def rim_point(a):
+        f=math.sin(a)
+        t=max(0.0,min(1.0,(f+.06)/.78));t=t*t*(3-2*t)
+        bottom=1.599+.079*t
+        z=(.177 if f<0 else .186)*f+.004
+        return np.array([.148*math.cos(a),bottom,z])
+    def ellipse(a,y,rx,rz,cz=0.0):
+        return np.array([rx*math.cos(a),y,rz*math.sin(a)+cz])
+    rings=[[] for _ in range(13)]
+    for i in range(n):
+        a=i*2*math.pi/n;f=math.sin(a)
+        edge=rim_point(a);brow=ellipse(a,1.697,.127,.141,.001)
+        # Crown-to-skirt curve flares progressively: the front is a narrow peak,
+        # the rear and sides a deeper skirt. No circular "bucket hat" brim.
+        inward=edge.copy();inward[0]*=.974;inward[2]*=.974
+        inside=inward.copy();inside[1]+=.019;inside[0]*=.97;inside[2]*=.97
+        lip=edge.copy();lip[1]-=.0025
+        rounded=edge.copy();rounded[0]*=1.003;rounded[2]*=1.003;rounded[1]+=.0034
+        low=.79*edge+.21*brow;low[1]+=.002
+        middle=.38*edge+.62*brow;middle[0]*=.981;middle[2]*=.981
+        points=[inside,inward,lip,rounded,low,middle,brow,
+            ellipse(a,1.733,.130,.145,-.005),
+            ellipse(a,1.763,.123,.142,-.008),
+            ellipse(a,1.790,.107,.123,-.008),
+            ellipse(a,1.811,.079,.095,-.007),
+            ellipse(a,1.824,.044,.058,-.005),
+            ellipse(a,1.829,.010,.015,-.003)]
+        for row,point in zip(rings,points):row.append(point)
+    faces=[]
+    for lo,hi in zip(rings,rings[1:]):
+        faces.extend([lo[i],hi[i],hi[(i+1)%n],lo[(i+1)%n]] for i in range(n))
+    faces.append(rings[-1][::-1]);emit(mat,faces,np.eye(4))
+    # Small side ventilation embossing and three small liner attachment rivets.
+    for sx in (+1,-1):
+        vent=T(.127*sx,1.733,-.021) @ Rz(-sx*math.pi/2)
+        frustum(mat,vent,.008,.006,.0035,16)
+        frustum("eye",vent @ T(0,.0036,0),.0037,.0037,.0006,12)
+        sphere(mat,T(.115*sx,1.699,.062) @ S(.37,.95,.95),.0075,10,5)
+    sphere(mat,T(0,1.692,-.142) @ S(.95,.95,.37),.0075,10,5)
+    # The chinstrap's angular route follows the lean jaw and leaves the face open.
+    for sx in (+1,-1):
+        beam("leather",(.112*sx,1.608,-.006),(.077*sx,1.554,.050),.013,.005)
+        beam("leather",(.077*sx,1.554,.050),(.040*sx,1.526,.072),.012,.005)
+    beam("leather",(-.040,1.526,.072),(.040,1.526,.072),.013,.005)
+
 group("hat_stahlhelm")
-box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
-for sx in (+1, -1):
-    beam("leather", (0.10 * sx, 1.655, 0.02), (0.055 * sx, 1.585, 0.10), 0.01, 0.006)
-HM = T(0, 1.70, 0.0) @ Rx(-0.12)
-sphere("helmet", HM @ S(1.0, 0.92, 1.08), 0.138, 20, 8, hemi=True)
-frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 20, caps=False)
-frustum("helmet", HM @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 20)
-for sx in (+1, -1):
-    G = HM @ T(0.045 * sx, 0.05, 0.135) @ Rx(math.pi / 2 - 0.35)
-    frustum("goggle", G, 0.032, 0.03, 0.022, 10)
-    frustum("glass", G @ T(0, 0.022, 0), 0.026, 0.026, 0.004, 10)
-box("goggle", HM @ T(0, 0.05, 0.150) @ Rx(-0.35), 0.03, 0.012, 0.01)
-frustum("goggle", HM @ T(0, 0.035, 0) @ S(1.0, 1.0, 1.08), 0.14, 0.14, 0.018, 12, caps=False)
+stahlhelm("helmet")
 
 # 2) Feldmütze (side cap)
 group("hat_feldmuetze")
@@ -695,13 +786,9 @@ for sx in (+1, -1):
     box("fur", T(0.128 * sx, 1.60, 0.0) @ Rz(0.12 * sx), 0.035, 0.12, 0.13)
 box("fur", T(0, 1.63, -0.12), 0.2, 0.09, 0.035)
 
-# 6) winter-whitewashed Stahlhelm
+# 6) winter-whitewashed Stahlhelm, same historically recognisable shell.
 group("hat_winterhelm")
-HM2 = T(0, 1.70, 0.0) @ Rx(-0.12)
-sphere("whelm", HM2 @ S(1.0, 0.92, 1.08), 0.138, 20, 8, hemi=True)
-frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.138, 0.055, 20, caps=False)
-frustum("whelm", HM2 @ T(0, -0.055, 0) @ S(1.0, 1.0, 1.08), 0.168, 0.168, 0.004, 20)
-box("leather", HEAD @ T(0, -0.045, 0.085) @ Rx(0.25), 0.11, 0.008, 0.012)
+stahlhelm("whelm")
 
 # 8) wool watch cap
 group("hat_wool")
