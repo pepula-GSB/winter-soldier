@@ -6,6 +6,11 @@ const I18N_EN={
 'Inna wersja gry. Odśwież stronę u wszystkich graczy.':'Different game version. All players should reload the page.',
 'Gra wieloosobowa jest niedostępna (brak biblioteki sieciowej).':'Multiplayer unavailable (network library could not load).',
 
+// Winter interface
+'Gra solo':'Solo play','Gra wieloosobowa':'Multiplayer','Przetrwaj sam':'Survive alone','Oddział do 5 graczy':'Squad of up to 5 players',
+'Nakrycie głowy':'Headgear','Rozpocznij rozgrywkę':'Deploy','Zdrowie':'Health','Czas':'Time','Wynik':'Score','Front':'Front',
+'Przygotuj się':'Get ready','Rozgrywka zaraz się rozpocznie':'The game is about to begin','Do boju!':'Into battle!','Oddział, do boju!':'Squad, into battle!',
+'Wybierz ulepszenie':'Choose an upgrade','Twój ekwipunek':'Your equipment','Odnowienie':'Cooldown',
 // HUD / overlays
 'Pomocnik':'Helper','bunkier':'bunker','Boss':'Boss','Mikołaj':'Santa','Król':'King',
 'Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.':'You are wounded. A comrade must stand next to you for 3 seconds.',

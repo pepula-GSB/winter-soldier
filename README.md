@@ -28,6 +28,13 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 - Działa bez własnego serwera: przeglądarki łączą się bezpośrednio (WebRTC przez PeerJS, darmowy publiczny serwer do zestawienia połączenia). Gra zakładającego liczy cały świat, więc gdy on wyjdzie, gra kończy się dla wszystkich. W rzadkich sieciach (niektóre komórkowe lub firmowe) połączenie może się nie udać.
 - Przeglądarka i aplikacja Windows mogą grać razem.
 
+## Interfejs gry
+
+- Menu główne i ekran startowy mają autorską oprawę zimowo-świąteczną. Ekran wyboru ekwipunku pozostawia żywy podgląd modelu 3D.
+- Lokalne ikony wszystkich broni, pasywów, zdolności ultimate i specjalizacji pojawiają się w kartach, ekwipunku i skrzyniach. Kolor oraz opis wskazują rzadkość ulepszeń, a segmenty pokazują postęp poziomów przedmiotu.
+- Odliczanie 3 → 2 → 1 przed każdą rozgrywką nie zużywa czasu rozgrywki. W multiplayerze steruje nim host (protokół pokojów v4; wszyscy gracze muszą mieć aktualną wersję).
+- Zmiany wizualne nie zmieniają balansu v3 ani tabeli rekordów.
+
 ## Zawartość
 
 - **Wygląd postaci:** 5 nakryć głowy (Stahlhelm, Feldmütze, Feldmütze M43, Schirmmütze, Pelzmütze) i 4 mundury (płaszcz, Feldbluse, kombinezon zimowy, mundur tropikalny). Bez insygniów.
