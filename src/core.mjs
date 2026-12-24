@@ -1,10 +1,11 @@
 import { WEP, PAS, MAXW, MAXP, ULT } from './config.mjs';
+import { ECON } from './balance.mjs';
 
 export const STEP = 1 / 60;
 export const MAX_FRAME_SECONDS = 0.25;
-export const NET_VERSION = 2;
-export const WQ = [0, .12, .25, .45];
-export const PQ = [0, .25, .5, .85];
+export const NET_VERSION = 3;
+export const WQ = [0, .08, .17, .30];
+export const PQ = [0, .15, .30, .50];
 export const own = (table, key) => typeof key === 'string' && Object.hasOwn(table, key);
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 export const finite = (v, fallback = 0) => typeof v === 'number' && Number.isFinite(v) ? v : fallback;
@@ -66,17 +67,56 @@ export function makeOffer(p, random = Math.random) {
       if (current < limit && (current || Object.keys(equipped).length < slots)) pool.push({ kind, k, r: 0 });
     }
   }
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const offer = pool.slice(0, 3);
-  const luck = 1 + .2 * effectiveLevel(p, 'luck');
-  for (const item of offer) {
-    const x = random() / luck;
-    item.r = x < .03 ? 3 : x < .11 ? 2 : x < .32 ? 1 : 0;
+  const offer=[];
+  const equipped=item=>item.kind==='w'?!!p.w[item.k]:!!p.p[item.k];
+  const take=predicate=>{
+    const candidates=pool.filter(predicate);
+    if(!candidates.length)return;
+    const item=candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))];
+    pool.splice(pool.indexOf(item),1);offer.push(item);
+  };
+  // One choice improves the current build; one offers a weapon when space exists.
+  // Randomize the card order so there is no "always click slot 1" exploit.
+  take(equipped);
+  if(Object.keys(p.w).length<MAXW)take(o=>o.kind==='w'&&!equipped(o));
+  else if(!offer.some(o=>o.kind==='w'))take(o=>o.kind==='w');
+  while(offer.length<3&&pool.length)take(()=>true);
+  for(let i=offer.length-1;i>0;i--){const j=Math.min(i,Math.floor(random()*(i+1)));[offer[i],offer[j]]=[offer[j],offer[i]]}
+  const luck=1+ECON.luckRarity*effectiveLevel(p,'luck');
+  for(const item of offer){
+    const x=random()/luck;
+    item.r=x<.025?3:x<.10?2:x<.32?1:0;
   }
   return offer.length ? offer : [{ kind: 'm', k: 'mug', r: 0 }];
+}
+
+export function maxedItems(p) {
+  return Object.values(p.w||{}).filter(v=>v>=5).length+
+    Object.entries(p.p||{}).filter(([k,v])=>own(PAS,k)&&v>=PAS[k].max).length;
+}
+export function upgradePool(p){
+  const pool=[];
+  for(const [k,l] of Object.entries(p.w||{}))if(own(WEP,k)&&l<5)pool.push(['w',k]);
+  for(const [k,l] of Object.entries(p.p||{}))if(own(PAS,k)&&l<PAS[k].max)pool.push(['p',k]);
+  return pool;
+}
+export function applyUpgrade(p,kind,k,rarity=0){
+  if(kind==='w'){
+    if(!own(WEP,k))return false;
+    const l=p.w[k]||0;if(l>=5||(!l&&Object.keys(p.w).length>=MAXW))return false;
+    p.w[k]=l+1;
+    if(rarity){p.wq??={};p.wq[k]=Math.round(((p.wq[k]||0)+WQ[rarity])*100)/100}
+  }else if(kind==='p'){
+    if(!own(PAS,k))return false;
+    const l=p.p[k]||0;if(l>=PAS[k].max||(!l&&Object.keys(p.p).length>=MAXP))return false;
+    p.p[k]=l+1;
+    if(rarity){p.pq??={};p.pq[k]=Math.round(((p.pq[k]||0)+PQ[rarity])*100)/100}
+    if(k==='hp'){
+      const extra=Math.round(ECON.hpBoost*(1+PQ[rarity]));
+      p.mhp+=extra;p.hp=Math.min(p.mhp,p.hp+ECON.hpHeal+extra-ECON.hpBoost);
+    }
+  }else return false;
+  return true;
 }
 
 export function validOfferItem(item) {
