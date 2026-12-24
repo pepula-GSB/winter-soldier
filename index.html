@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111d24">
 <title>Winter Soldier</title>
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body>
 
 <div id="wrap">
 <div id="fatal" role="alert" hidden><div><h2 id="fatalTitle"></h2><p id="fatalMessage"></p><button class="btn" id="fatalRetry" type="button">Odśwież / Reload</button></div></div>
-<div id="hurt"></div><div id="names"></div><div id="bmark" class="bmark"><span class="arr">➤</span><b>Pomocnik</b><small>bunkier</small></div><div id="dmarks"></div><div id="dnums"></div><div id="fzv"></div><div id="festoT"></div><canvas id="eqv" class="eqv"></canvas><div id="combo"><b>x0</b><div class="cbt"><i></i></div><div class="fzb">Szał<div><span></span></div></div></div><div id="chestBox"><h3>Skrzynia!</h3><div class="sl"></div></div><div id="emark" class="emark"><span class="arr">➤</span><b>Boss</b></div><div id="ulti" class="ulti"><svg viewBox="0 0 40 40"></svg><div class="cdw"></div><div class="sec"></div><div class="key">Q</div><div class="nm"></div></div><div id="banner"></div><div id="downMsg" class="msg">Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.</div><div id="waitMsg" class="msg"></div>
+<div id="hurt"></div><div id="names"></div><div id="bmark" class="bmark"><span class="arr">➤</span><b>Pomocnik</b><small>bunkier</small></div><div id="dmarks"></div><div id="dnums"></div><div id="fzv"></div><div id="festoT"></div><canvas id="eqv" class="eqv"></canvas><div id="combo"><b>x0</b><div class="cbt"><i></i></div><div class="fzb">Szał<div><span></span></div></div></div><div id="chestBox"><h3>Skrzynia!</h3><div class="sl"></div></div><div id="emark" class="emark"><span class="arr">➤</span><b>Boss</b></div><div id="ulti" class="ulti"><svg viewBox="0 0 64 64" aria-hidden="true"></svg><div class="cdw"></div><div class="sec"></div><div class="key">Q</div><div class="nm"></div></div><div id="banner"></div><div id="downMsg" class="msg">Jesteś ranny. Kolega musi podejść i postać przy tobie 3 sekundy.</div><div id="waitMsg" class="msg"></div>
 <div class="hud" id="hud">
- <div class="xp"><i id="xpb"></i></div>
- <div class="row">
-  <div class="hp"><div class="bar"><i id="hpb"></i></div><div class="lab" id="hpt">100 / 100</div><div class="lab" id="buff" style="color:var(--gold);font-size:14px"></div><div class="lab" id="ultInfo" style="font-size:14px"></div></div>
-  <div style="text-align:center"><div class="time" id="score">0</div><div class="lab" id="time">0:00</div></div>
-  <div class="stat"><div id="lvl">Poziom 1</div><div id="kills">0 skrzatów</div><div id="tier" style="color:var(--gold)">Trudność 1</div></div>
+ <div class="xp-track"><div class="xp-meta"><span id="lvl">Poziom 1</span><span id="xpText">0 / 7 XP</span></div><div class="xp"><i id="xpb"></i></div></div>
+ <div class="row hud-row">
+  <div class="hp hud-tile"><div class="hud-caption"><span data-icon="heart"></span><span>Zdrowie</span></div><div class="bar"><i id="hpb"></i></div><div class="lab" id="hpt">100 / 100</div><div class="lab" id="buff" style="color:var(--gold);font-size:14px"></div><div class="lab" id="ultInfo" style="font-size:14px"></div></div>
+  <div class="hud-clock hud-tile"><div class="hud-caption">Czas</div><div class="time" id="time">0:00</div><div class="scoreline"><span>Wynik</span> <b id="score">0</b></div></div>
+  <div class="stat hud-tile"><div class="hud-caption">Front</div><div id="kills">0 skrzatów</div><div id="tier">Trudność 1</div></div>
  </div>
  <div class="boss" id="bossw"><div class="lab" id="bossName">Król Skrzatów</div><div class="bar"><i id="bossb"></i></div></div>
 </div>
@@ -24,43 +25,42 @@
 </div>
 
 
-<div class="touch" id="touch"><button id="bUlt" style="display:none;border-color:var(--gold)">ULT</button><button id="bDash">Ślizg</button><button id="bJump">Skok</button></div>
+<div class="touch" id="touch"><button id="bUlt" style="display:none;border-color:var(--gold)">ULT</button><button id="bDash"><span data-icon="dash"></span><span>Ślizg</span></button><button id="bJump"><span data-icon="jump"></span><span>Skok</span></button></div>
 <div id="joy"><div id="knob"></div></div>
-<button class="pausebtn" id="bPause" aria-label="Pauza">II</button>
-<button class="pausebtn" id="bSnd" aria-label="Dźwięk">♪</button>
+<button class="pausebtn" id="bPause" aria-label="Pauza"><span data-icon="pause"></span></button>
+<button class="pausebtn" id="bSnd" aria-label="Dźwięk"><span data-icon="sound"></span></button>
 <div class="sndp" id="sndPanel"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
 <button id="bEnter" class="enter">Wejdź do bunkra (E)</button>
 <div class="hhp" id="hhp"><span id="hname"></span><div class="bar"><i id="hhpb" style="background:#5b8f3a"></i></div></div>
 
 
-<div id="splash" class="splash on" role="button" tabindex="0" aria-label="Rozpocznij"><div class="sbg" style="background-image:url('assets/splash.jpg')"></div><img src="assets/splash.jpg" alt="Winter Soldier"><p class="press">Kliknij albo naciśnij dowolny klawisz</p></div>
-<div class="ov" id="ovNick"><div class="box"><h2 style="margin-top:8px">Podaj nick</h2>
+<div id="splash" class="splash on" role="button" tabindex="0" aria-label="Rozpocznij"><div class="splash-art"></div><div class="splash-content"><div class="brand-mark" data-icon="snow"></div><h1 class="brand-title">WINTER <span>SOLDIER</span></h1><p class="press">Kliknij albo naciśnij dowolny klawisz</p></div></div>
+<div class="ov" id="ovNick"><div class="box nick-box"><div class="brand-mark" data-icon="snow"></div><h2>Podaj nick</h2>
  <form id="nickForm" class="row2"><input id="nickIn" class="inp" maxlength="16" autocomplete="nickname" placeholder="np. Hans" required><button class="btn" type="submit" style="margin-top:0">Dalej</button></form>
  <p class="keys">Nick widzą inni gracze w trybie wieloosobowym i zapisuje się w tabeli wyników.</p></div></div>
-<div class="ov" id="ovStart"><div class="box">
- <h1>Winter Soldier</h1>
- <p id="loadmsg" style="color:var(--gold)">Ładowanie modelu…</p>
+<div class="ov" id="ovStart" data-page="main"><div class="box start-box">
+ <header class="start-brand"><div class="brand-mark" data-icon="snow"></div><h1 class="brand-title">WINTER <span>SOLDIER</span></h1></header>
+ <p id="loadmsg" role="status">Ładowanie modelu…</p>
  <div data-pg="main" class="menu">
-  <p id="best" style="color:var(--gold);font-weight:600"></p>
-  <button class="mbtn" data-go="solo">Single player</button>
-  <button class="mbtn" data-go="multi">Multiplayer</button>
-  <button class="mbtn alt" data-go="opts">Opcje</button>
-  <button class="mbtn alt" id="bQuit">Wyjdź</button>
-  <div class="langs" role="group" aria-label="Język"><button class="chip" data-lang="pl" type="button">Polski</button><button class="chip" data-lang="en" type="button">English</button></div>
-  <p id="who"></p><p id="upd" style="color:var(--gold);min-height:1em"></p>
+  <button class="mbtn main-action" data-go="solo"><span class="menu-icon" data-icon="solo"></span><span class="menu-copy"><b>Gra solo</b><small>Przetrwaj sam</small></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+  <button class="mbtn" data-go="multi"><span class="menu-icon" data-icon="multi"></span><span class="menu-copy"><b>Gra wieloosobowa</b><small>Oddział do 5 graczy</small></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+  <button class="mbtn alt" data-go="opts"><span class="menu-icon" data-icon="settings"></span><span class="menu-copy"><b>Opcje</b></span><span class="menu-arrow" aria-hidden="true">›</span></button>
+  <button class="mbtn alt" id="bQuit"><span class="menu-icon" data-icon="exit"></span><span class="menu-copy"><b>Wyjdź</b></span></button>
+  <div class="menu-footer"><div class="profile"><p id="who"></p><p id="best"></p></div><div class="langs" role="group" aria-label="Język"><button class="chip" data-lang="pl" type="button">PL</button><button class="chip" data-lang="en" type="button">EN</button></div></div>
+  <p id="upd"></p>
  </div>
- <div data-pg="solo multi">
-  <h2 id="pgTitle" style="margin-top:4px">Single player</h2>
-  <div class="look"><div class="lrow"><span>Czapka</span><div class="chips" id="hatChips"></div></div><div class="lrow"><span>Mundur</span><div class="chips" id="uniChips"></div></div></div>
-  <h2 style="margin-top:14px;font-size:24px">Pierwsza broń</h2>
+<div data-pg="solo multi">
+  <h2 id="pgTitle">Gra solo</h2>
+  <div class="look"><div class="lrow"><span>Nakrycie głowy</span><div class="chips" id="hatChips"></div></div><div class="lrow"><span>Mundur</span><div class="chips" id="uniChips"></div></div></div>
+  <h2 class="section-heading">Pierwsza broń</h2>
   <div class="cards" id="startCards"></div>
  </div>
- <div data-pg="solo"><button class="btn" id="bSolo" style="min-width:200px">Start</button></div>
+ <div data-pg="solo"><button class="btn deploy" id="bSolo">Rozpocznij rozgrywkę <span aria-hidden="true">›</span></button></div>
  <div data-pg="multi"><div class="modes"><button class="btn" id="bHost">Załóż pokój</button>
   <form id="joinForm" class="row2"><input id="joinIn" class="inp code" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button class="btn alt" type="submit" style="margin-top:0">Dołącz</button></form></div>
   <p id="netErr" class="err"></p></div>
  <div data-pg="opts">
-  <h2 style="margin-top:4px">Opcje</h2>
+  <h2>Opcje</h2>
   <div class="look"><div class="lrow vol"><span>Muzyka</span><input type="range" min="0" max="100" data-vol="mus" aria-label="Głośność muzyki"><output></output></div><div class="lrow vol"><span>Efekty</span><input type="range" min="0" max="100" data-vol="sfx" aria-label="Głośność efektów"><output></output></div></div>
   <div class="look"><label class="lrow" for="quality"><span>Jakość grafiki</span><select id="quality"><option value="auto">Automatyczna</option><option value="low">Niska</option><option value="medium">Średnia</option><option value="high">Wysoka</option></select></label></div>
   <button class="btn alt" id="bNick">Zmień nick</button>
@@ -72,9 +72,10 @@
 <div class="ov" id="ovLobby"><div class="box"><h2 id="lobTitle">Pokój</h2><p>Kod pokoju – podaj go kolegom:</p><div class="bigcode" id="lobCode">····</div>
  <button class="linkb" id="bCopy">Kopiuj kod</button><ul class="lob" id="lobList"></ul><h2 style="font-size:22px;margin-top:10px">Twoja specjalizacja oddziałowa</h2><div class="cards" id="roleCards"></div><p id="lobInfo"></p><p id="lobErr" class="err"></p>
  <button class="btn" id="bReady">Jestem gotowy</button><button class="btn" id="bGo">Start</button> <button class="btn alt" id="bLobLeave">Wyjdź</button></div></div>
-<div class="ov" id="ovLevel"><div class="box"><h2 id="lvTitle">Awans!</h2><p>Wybierz ulepszenie (klawisze 1–3)</p><div class="cards" id="lvCards"></div></div></div>
+<div class="ov" id="ovCountdown" role="status" aria-live="polite"><div class="countdown-box"><div class="count-emblem" data-icon="snow"></div><h2>Przygotuj się</h2><div class="count-ring"><span id="countNumber">3</span></div><p id="countHint">Rozgrywka zaraz się rozpocznie</p></div></div>
+<div class="ov" id="ovLevel"><div class="box level-box"><div class="level-emblem" data-icon="cookie"></div><h2 id="lvTitle">Awans!</h2><p>Wybierz ulepszenie</p><div class="cards" id="lvCards"></div></div></div>
 <div class="ov" id="ovBunker"><div class="box"><h2>Bunkier</h2><p id="bunkTxt"></p><div class="cards" id="bunkCards"></div><button class="btn" id="bLeave">Wyjdź z bunkra</button></div></div>
-<div class="ov" id="ovPause"><div class="box"><h2>Pauza</h2><div id="pauseW" class="weps" style="position:static;display:flex;justify-content:center;max-width:none"></div><button class="btn" id="bResume">Wracam na front</button><div id="dkPause"></div></div></div>
+<div class="ov" id="ovPause"><div class="box"><h2>Pauza</h2><p>Twój ekwipunek</p><div id="pauseW" class="weps" style="position:static;display:flex;justify-content:center;max-width:none"></div><button class="btn" id="bResume">Wracam na front</button><div id="dkPause"></div></div></div>
 <div class="ov" id="ovEnd"><div class="box"><h1 id="endT">Poległeś</h1><p id="endTeam"></p><div class="big" id="endS"></div><h2 style="font-size:20px;margin-top:6px">Najlepsze wyniki</h2><ol id="top" style="text-align:left;display:inline-block;margin:4px auto;padding-left:22px;color:#d5dde4"></ol><br><button class="btn" id="bAgain">Jeszcze raz</button><div id="dkEnd"></div></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>

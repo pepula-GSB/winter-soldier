@@ -3,7 +3,8 @@ import { ECON } from './balance.mjs';
 
 export const STEP = 1 / 60;
 export const MAX_FRAME_SECONDS = 0.25;
-export const NET_VERSION = 3;
+export const NET_VERSION = 4;
+export const COUNTDOWN_SECONDS = 3;
 export const WQ = [0, .08, .17, .30];
 export const PQ = [0, .15, .30, .50];
 export const own = (table, key) => typeof key === 'string' && Object.hasOwn(table, key);
@@ -12,6 +13,20 @@ export const finite = (v, fallback = 0) => typeof v === 'number' && Number.isFin
 export const effectiveLevel = (p, k) => own(p.p || {}, k) ? p.p[k] + finite(p.pq?.[k]) : 0;
 // Preserve the old cooldown curve at normal levels; never allow a permanent dash.
 export const dashCooldown = p => Math.max(.4, 1.6 * (1 - .2 * effectiveLevel(p, 'pack')));
+
+// Only the authoritative host or solo client advances the pre-game clock.
+// A suspended tab cannot jump straight into combat on its first resumed frame.
+export function advanceCountdown(remaining,seconds){
+  const next=clamp(finite(remaining),0,COUNTDOWN_SECONDS)-clamp(finite(seconds),0,MAX_FRAME_SECONDS);
+  return next<1e-8?0:next;
+}
+
+export function tickCountdown(state,seconds,authority=true){
+  if(!authority||state.state!=='countdown')return false;
+  state.countdown=advanceCountdown(state.countdown,seconds);
+  if(state.countdown>0)return false;
+  state.state='play';return true;
+}
 
 // Separate the simulation clock from the display clock. A short frame stall is
 // recovered with multiple fixed steps; a long suspended tab cannot spiral.
