@@ -463,3 +463,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .countdown-box{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.card:hover,.mbtn:hover,.btn:hover{transform:none}}
+
+/* Evolved loadouts: preserve existing equipment icon artwork. */
+.card .evo-recipe{font:600 11px/1.35 Inter,system-ui,sans-serif;color:#d4be88;border-top:1px solid #b7a26e45;padding-top:5px}
+.card .evo-recipe.unlock{color:#fbd88c;text-shadow:0 0 12px #f4bb5540}
+.card .evo-effect{font:400 11px/1.35 Inter,system-ui,sans-serif;color:#c0ccca}
+.weps .inventory-item.evolved{border-color:#e4c17e;box-shadow:0 0 8px #f2c77444,inset 0 0 8px #e1b45c24}
+.weps .inventory-item.evolved b{color:#ffe0a2;border-color:#e4c17e;padding:0 2px}
+#pauseW .inventory-evo{font:500 10px/1.3 Inter,system-ui,sans-serif;color:#c9b986;overflow-wrap:anywhere}
