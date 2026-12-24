@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ENEMY_MODELS,buildEnemyMesh} from '../src/models.mjs';
 
-test('all eleven enemies have finite, indexed, correctly grounded meshes and a mobile LOD',()=>{
- assert.equal(ENEMY_MODELS.length,11);
+test('all thirteen enemies have finite, indexed, correctly grounded meshes and a mobile LOD',()=>{
+ assert.equal(ENEMY_MODELS.length,13);
  const signatures=new Set();
  for(const kind of ENEMY_MODELS){
   const high=buildEnemyMesh(kind),low=buildEnemyMesh(kind,.65);
@@ -32,7 +32,7 @@ test('all eleven enemies have finite, indexed, correctly grounded meshes and a m
   assert.ok(low.indices.length<high.indices.length*.8,kind+' LOD budget');
   signatures.add(JSON.stringify(high.colors)+JSON.stringify(high.positions));
  }
- assert.equal(signatures.size,11);
+ assert.equal(signatures.size,13);
 });
 test('soldier GLB contains the eight independent uniforms, hats, three guns and leg pivots',()=>{
  const b=readFileSync(new URL('../assets/soldier.glb',import.meta.url));

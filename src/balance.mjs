@@ -21,7 +21,9 @@ export const ENEMIES={
  krampus:{max:1,hp:260,sp:7.5,dmg:0,r:.45,sc:1.05,xp:12,krampus:1},
  santa:{max:2,hp:3200,sp:1.9,dmg:24,r:1.3,sc:2.4,xp:105,santa:1},
  boss:{max:3,hp:2200,sp:2.2,dmg:24,r:1.3,sc:3.6,xp:70},
- nut:{max:30,hp:48,sp:2.2,dmg:8,r:.4,sc:1.05,xp:3.6,nut:1}
+ nut:{max:30,hp:48,sp:2.2,dmg:8,r:.4,sc:1.05,xp:3.6,nut:1},
+ iceguard:{max:1,hp:520,sp:2.35,dmg:13,r:.9,sc:1.45,xp:18,mini:1},
+ nutcaptain:{max:1,hp:460,sp:2.6,dmg:12,r:.7,sc:1.55,xp:16,mini:1,nut:1}
 };
 const bounded=(n,l,h)=>Math.max(l,Math.min(h,n));
 const party=n=>bounded(Math.floor(n)||1,1,5);
@@ -86,4 +88,53 @@ export function combineGem(gems,gem,limit=ECON.maxGems){
  let best=null,bd=Infinity;
  for(const g of gems){if(g.dead)continue;const d=(g.x-gem.x)**2+(g.z-gem.z)**2;if(d<bd){bd=d;best=g}}
  if(best)best.v+=gem.v;else gems.push(gem);
+}
+
+
+// Optional encounters are intentionally paced independently of regular waves.
+// No changes to the underlying XP curve, ordinary drops or boss clock.
+export const MISSIONS=Object.freeze({
+ supply:{n:'Zrzut zaopatrzenia',en:'Supply drop',duration:30,sites:1,radius:2.8,goal:6,xp:8,score:90},
+ cookies:{n:'Zaginione pierniki',en:'Lost gingerbread',duration:34,sites:3,radius:1.6,goal:3,xp:12,score:110},
+ storm:{n:'Zamieć lodowa',en:'Ice storm',duration:18,sites:0,radius:0,goal:18,xp:7,score:80}
+});
+export const MINIBOSSES=Object.freeze({
+ iceguard:{n:'Lodowy Strażnik',en:'Ice Guardian'},
+ nutcaptain:{n:'Marszałek Orzechów',en:'Nutcracker Marshal'}
+});
+export const ENCOUNTER_RULES=Object.freeze({
+ firstEvent:34,eventJitter:6,eventGap:54,eventGapJitter:24,
+ firstMini:76,miniJitter:5,miniTime:30,miniGap:78,miniGapJitter:24,
+ bossBuffer:6,maxHazards:8,stormInterval:3.1,supplyHeal:22,supplyBuff:8,
+ eventWaveMul:.97,miniWaveMul:.90,earlyMiniHp:.72,miniMinLevel:7,recoverRadius:18,cookiePartial:3
+});
+export function isMiniboss(k){return typeof k==='string'&&Object.hasOwn(MINIBOSSES,k)}
+export function chooseDifferent(keys,last,random=Math.random){
+ const pool=keys.filter(k=>k!==last);const list=pool.length?pool:keys;
+ return list[Math.floor(random()*list.length)]??null;
+}
+export function fitsEncounter(t,bossNext,duration){
+ return bossNext-t>=duration+ENCOUNTER_RULES.bossBuffer;
+}
+const tenth=n=>Math.round(n*10)/10;
+const safeNum=(v,f=0)=>typeof v==='number'&&Number.isFinite(v)?v:f;
+// Transport only display data; authoritative timers, damage, and rewards
+// remain in the host world. Clients never send this packet back to the host.
+export function packEncounters(s){
+ const m=s.mission,b=s.mini;
+ return {m:m?[m.id,m.kind,tenth(m.left),tenth(m.progress),m.sites.map(o=>[tenth(o.x),tenth(o.z),o.done?1:0])]:null,
+  b:b&&b.hp>0?[b.id,b.type,tenth(s.miniLeft),Math.max(1,Math.round(100*b.hp/b.mhp))]:null,
+  h:s.hazards.map(o=>[o.id,tenth(o.x),tenth(o.z),tenth(o.rad),tenth(o.left)])};
+}
+export function readEncounters(packet,arena=60){
+ const q=packet&&typeof packet==='object'?packet:{},arr=v=>Array.isArray(v)?v:[],num=v=>safeNum(v);
+ const pos=v=>bounded(num(v),-arena,arena),m=arr(q.m),b=arr(q.b);
+ let mission=null,mini=null;
+ if(typeof m[1]==='string'&&Object.hasOwn(MISSIONS,m[1])){
+  const d=MISSIONS[m[1]],sites=arr(m[4]).filter(Array.isArray).slice(0,d.sites).map(v=>({x:pos(v[0]),z:pos(v[1]),done:v[2]===1}));
+  if(sites.length===d.sites)mission={id:num(m[0]),kind:m[1],left:bounded(num(m[2]),0,d.duration),progress:bounded(num(m[3]),0,d.goal),sites};
+ }
+ if(isMiniboss(b[1]))mini={id:num(b[0]),type:b[1],left:bounded(num(b[2]),0,ENCOUNTER_RULES.miniTime),hp:bounded(num(b[3]),0,100)};
+ const hazards=arr(q.h).filter(Array.isArray).slice(0,ENCOUNTER_RULES.maxHazards).map(v=>({id:num(v[0]),x:pos(v[1]),z:pos(v[2]),rad:bounded(num(v[3]),.5,4.5),left:bounded(num(v[4]),0,2)}));
+ return {mission,mini,hazards};
 }

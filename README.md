@@ -32,7 +32,7 @@ Gra trwa, dopóki nie zginiesz. Liczą się punkty: za czas przeżycia i za zabi
 
 - Menu główne i ekran startowy mają autorską oprawę zimowo-świąteczną. Ekran wyboru ekwipunku pozostawia żywy podgląd modelu 3D.
 - Lokalne ikony wszystkich broni, pasywów, zdolności ultimate i specjalizacji pojawiają się w kartach, ekwipunku i skrzyniach. Kolor oraz opis wskazują rzadkość ulepszeń, a segmenty pokazują postęp poziomów przedmiotu.
-- Odliczanie 3 → 2 → 1 przed każdą rozgrywką nie zużywa czasu rozgrywki. W multiplayerze steruje nim host (protokół pokojów v5; wszyscy gracze muszą mieć aktualną wersję).
+- Odliczanie 3 → 2 → 1 przed każdą rozgrywką nie zużywa czasu rozgrywki. W multiplayerze steruje nim host (protokół pokojów v6; wszyscy gracze muszą mieć aktualną wersję).
 - Zmiany wizualne nie zmieniają tabeli rekordów. Bazowa ekonomia to balans v3; ewolucje stanowią dodatkową warstwę rozwoju.
 
 ## Ewolucje broni
@@ -53,6 +53,20 @@ Broń na poziomie **5** oraz dopasowane wyposażenie na poziomie **3** automatyc
 | Miotacz ognia | Grzaniec | Ciepło frontu — +0,8 HP/s podczas trafiania wrogów |
 
 W trybie wieloosobowym efekty wylicza host z poziomów przedmiotów. Evo nie są przesyłane jako osobne, modyfikowalne przez klienta zdolności.
+
+## Wydarzenia na froncie i minibossowie
+
+Od ok. 34–40 s gry losowo pojawiają się opcjonalne wydarzenia. Ich timer działa tylko w czasie rozgrywki. Nie powtarzają się bezpośrednio, nie opóźniają głównego bossa i nie nakładają się na minibossów. Na czas aktywnego wydarzenia napływ zwykłych wrogów spada o 3%, a podczas minibossa o 10%, żeby dodatkowy cel nie stał się nadmiarem presji ani nie pompował XP. Złote znaczniki wskazują cele na minimapie i w świecie gry; niebieskie kręgi ostrzegają o lodowych atakach.
+
+| Wydarzenie | Cel | Nagroda solo |
+|---|---|---|
+| Zrzut zaopatrzenia | 6 s kontroli strefy w czasie 30 s; postęp poza strefą powoli zanika | 8 XP, 90 pkt, 22 HP i co najmniej 8 s przyspieszenia dla żywych żołnierzy |
+| Zaginione pierniki | Odwiedź 3 różne oznaczone zapasy w 34 s | 3 XP za każdy zapas i 3 XP za komplet, 110 pkt |
+| Zamieć lodowa | Przeżyj 18 s, omijając zapowiedziane niebieskie kręgi; można także przeskoczyć atak | 7 XP, 80 pkt |
+
+Pierwszy miniboss może pojawić się od ok. 76–81 s, od poziomu 7 (lub po pierwszym zwycięstwie nad bossem), o ile nie ma wydarzenia i pozostaje wystarczająco dużo czasu do głównego bossa. W pierwszej trudności ma 72% standardowego HP. Kolejne pojawiają się z losowym odstępem. **Lodowy Strażnik** przygotowuje widoczną falę lodu w promieniu 4,1 m, a **Marszałek Orzechów** po zamachu wyrzuca wachlarz pocisków z orzechami. Mają osobne modele, znacznik, pasek życia i 30 s na pokonanie. Uciekają bez nagrody. Pokonanie daje XP, punkty i zwykłą skrzynię z dokładnie jednym ulepszeniem (jeśli wszystkie 4 sloty skrzyń są zajęte, zamiast nowej skrzyni wypada dodatkowe 10 XP). Nie zwiększają poziomu trudności ani nie przesuwają zegara głównych bossów.
+
+Ukończenie celu lub pokonanie minibossa przyciąga pierniki pozostawione w promieniu 18 m wokół żywych żołnierzy; każdy znaleziony zapas przyciąga je z 8 m. Nie tworzy to dodatkowych pierników. Wspólne cele liczą obecność dowolnego żywego żołnierza, nie sumują czasu wielu graczy. Nagrody XP skalują się z liczbą graczy, a życie minibossów skalowane jest jak u bossów. Zawieszenie gry na awansie zatrzymuje wszystkie zegary. Podczas imprezy DJ-a nie zaczynają się nowe wyzwania i znikają lodowe ostrzeżenia, ale czas aktywnego wydarzenia nadal biegnie. Jeśli główny boss mimo to nadejdzie przed zakończeniem wyzwania, kończy się ono bez nagrody.
 
 ## Zawartość
 
